@@ -50,6 +50,19 @@ input[type=search]{background:white;padding:14px 15px;border-color:#c2dacf;font-
 .clubs button small{font-weight:700;color:inherit}
 @media(min-width:860px){#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}#results>button{grid-column:1/-1}}
 
+.formbar{position:sticky;bottom:-28px;margin:14px -17px -28px;padding:12px 17px 18px;background:white;border-top:1px solid #e1ebe5;display:flex;gap:8px;z-index:1}
+.formbar button{flex:1;margin:0}
+@media(max-width:600px){dialog[open]{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92dvh}}
+
+header{padding:10px 16px 12px;margin:0 -15px 12px;border-radius:0 0 18px 18px}
+header h1{font-size:20px;line-height:1.2}
+header small{font-size:13px}
+header svg{width:112px}
+#tools button{min-height:36px;padding:6px 10px;font-size:14px}
+body[data-page="Trang chủ"] header{padding-bottom:30px}
+#find{margin-top:-26px}
+@media(min-width:650px){header{padding:14px 24px 16px}header svg{width:150px}body[data-page="Trang chủ"] header{padding-bottom:34px}}
+
 html,body{height:100%;overflow:hidden}
 body{height:100dvh;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #screen{min-height:0;overflow:auto;padding:0 15px;scroll-padding-block:64px 32px;overscroll-behavior:contain}
@@ -77,20 +90,21 @@ Quy:'Mã phiếu|Ngày|Đợt|Mã hộ|Đối tượng|Số thu (+) chi (-)|Di�
 Khoa:'Kỳ|Người khóa|Ngày',
 Viec:'Mã|Loại|Nội dung|Ngày|Trạng thái|Vị trí|Ảnh|Hộ dự họp',
 NhatKy:'Thời điểm|Tài khoản|Thao tác|Chi tiết'}
+const associations=['Hội Nông dân','Hội Phụ nữ','Hội Người cao tuổi','Hội Cựu chiến binh','Đoàn Thanh niên','Hội Khuyến học'],taskKinds=['Phản ánh','Họp thôn','Nhắc việc'],taskSteps=['Mới','Đang xử lý','Đã báo xã','Hoàn thành']
 const types=['Thường','Nghèo','Cận nghèo','Chính sách'], states=['Chưa xác minh','Tại thôn','Đi làm xa','Đi học xa','Nghĩa vụ','Nước ngoài','Tạm vắng','Chuyển đi','Qua đời'],roles=['Trưởng thôn','Phó thôn','Thủ quỹ']
 const active=p=>!states.slice(-2).includes(p[8]),has=(s,k)=>String(s).split('|').includes(k)
 const pad=n=>String(n).padStart(2,'0'),period=d=>d.slice(0,4)+'-Q'+Math.ceil(+d.slice(5,7)/3)
 function check(ok,msg='Dữ liệu không hợp lệ'){if(!ok)throw Error(msg)}
-function assess(d,f){
+function assess_(d,f){
  const [id,,kind,rate]=f
  const homes=new Map(d.Ho.map(h=>[h[0],h]))
  const add=(h,k,name)=>{const n=types.indexOf(h[3]);d.Muc.push([id,h[0],k,name,Math.round(rate*(100-(n>0?f[n+3]:0))/100)])}
  if(kind==='Hộ')d.Ho.forEach(h=>add(h,'H',h[1]))
  else d.Dan.filter(active).filter(p=>kind==='Cá nhân'||(kind==='Tại thôn'?p[8]===kind:has(p[9],kind))).forEach(p=>add(homes.get(p[6]),'N'+p[0],p[1]))
 }
-function sample(){
+function sample_(){
  const d=Object.fromEntries(Object.keys(heads).map(k=>[k,[]]))
- d.Hoi=['Hội Nông dân','Hội Phụ nữ','Hội Người cao tuổi','Hội Cựu chiến binh','Đoàn Thanh niên','Hội Khuyến học'].map(x=>[x])
+ d.Hoi=associations.map(x=>[x])
  const surnames='Nguyễn Trần Đỗ Phạm Lê Vũ Hồ Phan Bùi Dương Đặng Võ'.split(' '),first='An Bình Chi Dũng Giang Hà Hiền Hòa Hương Khang Lan Linh Long Minh Nam Ngân Phúc Quân Sơn Thảo Trang Tuấn Việt Yến'.split(' ')
  function name(i){return surnames[i%12]+(i%2?' Văn ':' Thị ')+first[Math.floor(i/12)%24]}
  for(let i=1;i<=400;i++){
@@ -103,7 +117,7 @@ function sample(){
  }}
  ;['Hộ','Cá nhân','Hội Nông dân','Hội Phụ nữ'].forEach((t,i)=>{
  const f=['D'+(i+1),['Đường thôn','Vệ sinh','Hội phí nông dân','Hội phí phụ nữ'][i]+' 2026',t,[200000,15000,50000,40000][i],100,50,50,'2026-12-01']
- d.Dot.push(f);assess(d,f)
+ d.Dot.push(f);assess_(d,f)
  })
  d.Muc.filter((m,i)=>m[4]&&i%4===0).forEach((m,i)=>d.Quy.push(['P'+i,'2026-12-04',...m.slice(0,3),i%7?m[4]:m[4]/2,'Thu mẫu','Mẫu','2026-Q4']))
  d.Quy.push(['C1','2026-12-05','','','',-500000,'Sửa đèn đường','Mẫu','2026-Q4'])
@@ -113,25 +127,27 @@ function sample(){
  d.NhatKy.push(['2026-12-01','Mẫu','Khởi tạo','400 hộ · 2.000 người'])
  return d
 }
-function change(d,a,r,user,t,uid){
+function change_(d,a,r,user,t,uid){
  const day=t.slice(0,10),q=period(day),x=a.x||[],id=a.id,admin=r===0
- check(Number.isInteger(r)&&roles[r]&&Array.isArray(x)&&x.every(v=>typeof v==='string'&&v.length<500&&!/^\s*=/.test(v)))
+ check(Number.isInteger(r)&&roles[r]&&Array.isArray(x)&&x.every(v=>typeof v==='string'&&v.length<500)&&(id==null||typeof id==='string'&&id.length<100))
+ check(x.every(v=>!/^\s*[=+@]/.test(v)),'Ô nhập không được bắt đầu bằng =, + hoặc @')
  const num=n=>Number.isSafeInteger(+n)&&+n>0&&+n<=1e10
- const home=k=>d.Ho.find(h=>h[0]===k)
+ const home=k=>d.Ho.find(h=>h[0]===k),next=()=>d.Dan.reduce((m,v)=>Math.max(m,+v[0]||0),0)+1,isoDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s).toISOString().startsWith(s)
  const f=d.Viec.find(v=>v[0]===id)
  const open=()=>check(!d.Khoa.some(k=>k[0]===q),'Quý đã khóa')
  switch(a.op){
  case 'Nhập':{
- check(admin&&Array.isArray(a.data)&&a.data.length<=3000&&a.data.length)
- const hs=new Map(d.Ho.map(h=>[h[0],h[1]])),codes=new Set(d.Dan.map(p=>p[4]))
+ check(admin&&!id&&Array.isArray(a.data)&&a.data.length<=3000&&a.data.length)
+ const hs=new Map(d.Ho.map(h=>[h[0],h[1]])),codes=new Set(d.Dan.map(p=>String(p[4])))
+ let stt=next()
  for(const row of a.data){
- check(Array.isArray(row)&&row.length===8&&row.every(v=>typeof v==='string'&&v.length<150&&!/^\s*=/.test(v)),'Sai định dạng 8 cột')
+ check(Array.isArray(row)&&row.length===8&&row.every(v=>typeof v==='string'&&v.length<150&&!/^\s*[=+@]/.test(v)),'Sai định dạng 8 cột')
  const [st,n,b,g,c,h,k]=row
  check(n&&k&&h&&!k.includes('|')&&/^\d{12}$/.test(c)&&!codes.has(c)&&(!hs.has(k)||hs.get(k)===h),'Kiểm tra ĐDCN, mã hộ hoặc tên chủ hộ ở STT '+st)
  const [dd,mm,yy]=b.split('/'),iso=yy+'-'+mm+'-'+dd
  check(/^\d{2}\/\d{2}\/\d{4}$/.test(b)&&new Date(iso).toISOString().startsWith(iso)&&iso<=day,'Ngày sinh sai ở STT '+st)
  if(!hs.has(k)){d.Ho.push([k,h,'','Thường','','','']);hs.set(k,h)}
- codes.add(c);d.Dan.push([d.Dan.length+1,n,b,/nữ/i.test(g)?'Nữ':/nam/i.test(g)?'Nam':'Khác',c,h,k,'Hòa An',states[0],'',n===h?'Chủ hộ':'',''])
+ codes.add(c);d.Dan.push([stt++,n,b,/nữ/i.test(g)?'Nữ':/nam/i.test(g)?'Nam':'Khác',c,h,k,'Hòa An',states[0],'',n===h?'Chủ hộ':'',''])
  }
  x.push(String(a.data.length));break}
  case 'Gộp':{
@@ -155,19 +171,19 @@ function change(d,a,r,user,t,uid){
  check(r<2&&x.length===9&&home(x[0])&&x[1]&&states.includes(x[4])&&/^\d\d\/\d\d\/\d{4}$/.test(x[2]))
  const [dd,mm,yy]=x[2].split('/'),iso=yy+'-'+mm+'-'+dd
  check(new Date(iso).toISOString().startsWith(iso)&&iso<=day,'Kiểm tra ngày sinh')
- const p=d.Dan.find(v=>String(v[0])===id)
- check(!id||p)
- const code=admin?x[8]:p?p[4]:''
- check(!code||(/^\d{12}$/.test(code)||code.startsWith('MẪU-'))&&!d.Dan.some(v=>v!==p&&v[4]===code),'ĐDCN trùng hoặc sai độ dài')
- const row=[p?p[0]:d.Dan.length+1,x[1],x[2],x[3],code,home(x[0])[1],x[0],'Hòa An',...x.slice(4,8)]
+ const same=d.Dan.filter(v=>String(v[0])===id),p=same[0]
+ check(!id||same.length===1,'STT '+id+' không có hoặc bị trùng. Sửa trong Google Sheets trước.')
+ const code=admin?x[8]:p?p[4]:'',kept=p&&String(code)===String(p[4])
+ check(!code||(kept||/^\d{12}$/.test(code))&&!d.Dan.some(v=>v!==p&&String(v[4])===String(code)),'ĐDCN trùng hoặc sai độ dài')
+ const row=[p?p[0]:next(),x[1],x[2],x[3],code,home(x[0])[1],x[0],'Hòa An',...x.slice(4,8)]
  if(p){a.before=p[6]+' · '+p[8];Object.assign(p,row)}else d.Dan.push(row)
  break}
- case 'Hội':check(admin&&x.length===1&&x[0]&&!x[0].includes('|')&&!['Hộ','Cá nhân','Tại thôn',...d.Hoi.flat()].includes(x[0]));d.Hoi.push(x);break
+ case 'Hội':check(admin&&!id&&x.length===1&&x[0]&&!x[0].includes('|')&&!['Hộ','Cá nhân','Tại thôn',...d.Hoi.flat()].includes(x[0]));d.Hoi.push(x);break
  case 'Đợt':{
- open();check(admin&&x.length===6&&x[0]&&num(x[2])&&x.slice(3).every(v=>+v>=0&&+v<=100)&&['Hộ','Cá nhân','Tại thôn',...d.Hoi.flat()].includes(x[1]))
- const row=[uid,...x.slice(0,2),...x.slice(2).map(Number),day];d.Dot.push(row);assess(d,row);break}
+ open();check(admin&&!id&&x.length===6&&x[0]&&num(x[2])&&x.slice(3).every(v=>+v>=0&&+v<=100)&&['Hộ','Cá nhân','Tại thôn',...d.Hoi.flat()].includes(x[1]))
+ const row=[uid,...x.slice(0,2),...x.slice(2).map(Number),day];d.Dot.push(row);assess_(d,row);break}
  case 'Thu':case 'Chi':case 'Đảo phiếu':{
- open();check(r!==1&&(a.op==='Đảo phiếu'?x.length===1&&x[0]:x.length===2&&x[1])&&(!id||typeof id==='string'))
+ open();check(r!==1&&(a.op==='Đảo phiếu'?x.length===1&&x[0]&&id:a.op==='Thu'?x.length===2&&x[1]&&/^\d+$/.test(id):x.length===2&&x[1]&&!id))
  let amount=-Number(x[0]),keys=['','','']
  if(a.op==='Đảo phiếu'){
  const old=d.Quy.find(v=>v[0]===id)
@@ -184,7 +200,7 @@ function change(d,a,r,user,t,uid){
  d.Quy.push([uid,day,...keys,amount,x[1],user,q]);break}
  case 'Khóa':check(admin&&/^\d{4}-Q[1-4]$/.test(id)&&id<=q&&!d.Khoa.some(v=>v[0]===id));d.Khoa.push([id,user,day]);break
  case 'Việc':
- check(r<2&&x.length===5&&x[1]&&x[2])
+ check(r<2&&x.length===5&&taskKinds.includes(x[0])&&x[1]&&isoDay(x[2])&&taskSteps.includes(x[3])&&(!id||f),'Kiểm tra loại, nội dung, ngày (yyyy-mm-dd) và tiến độ')
  if(f)Object.assign(f,[id,...x,a.photo||f[6],f[7]])
  else d.Viec.push([uid,...x,a.photo||'','']);break
  case 'Họp':check(r<2&&f&&x.every(k=>home(k)));f[7]=[...new Set(x)].join('|');break
@@ -192,14 +208,14 @@ function change(d,a,r,user,t,uid){
  }
  d.NhatKy.push([t,user,a.op,String(id||uid)+' · '+(a.before||'')+' → '+x.slice(0,a.op==='Người'?5:3).join(' / ').slice(0,350)])
 }
-function view(d,r){
+function view_(d,r){
  if(r===2){d.Dan=[];d.Hoi=[];d.Viec=[];d.Ho=d.Ho.map(h=>h.slice(0,3))}
  if(r===1){d.Quy=[];d.Dot=[];d.Muc=[];d.Khoa=[]}
  if(r!==0){d.NhatKy=[];d.Dan=d.Dan.map(p=>p.map((v,i)=>i===4?'':v))}
  return d
 }
 
-const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),money=n=>n.toLocaleString('vi-VN')+' đ',today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10),norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d'),demo=typeof sample==='function'
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),money=n=>n.toLocaleString('vi-VN')+' đ',today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10),norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d'),demo=typeof sample_==='function'
 // Bản thử: vào thẳng giao diện chính, bỏ màn đăng nhập, PIN và tự khóa. Đổi VAO_THANG thành false để bật lại.
 const VAO_THANG=true,vaoThang=demo&&VAO_THANG
 let d,r=0,rev,url='',token='',page='Trang chủ',selected=0,homeIndex=0,full,rows=[],title='',pic='',busy=false
@@ -214,7 +230,7 @@ function safeFail(e){
  busy=false;$('#veil').hidden=true;const s=e.message||String(e)
  if(/Hết phiên|quyền đã đổi/.test(s)){token='';freeze(false)}
  else if(/Sổ đã khóa/.test(s))freeze(false)
- msg(s)
+ msg(s+(/của chủ sổ đang chờ duyệt/.test(s)?' Chủ sổ: mở trình soạn thảo Apps Script, chạy hàm duyetMayChuSo, rồi đăng nhập lại.':''))
 }
 function call(name,args,fn){
  if(busy)return
@@ -296,8 +312,13 @@ function demoAdmin(a,render){
  if(a.device){
  const b=v.devices.find(b=>b.id===a.device)
  if(!b||b.id===v.current)return
- if(a.status!=='logout')b.status=a.status
- event=b.label+' · '+({ok:'Duyệt',blocked:'Thu hồi',logout:'Đăng xuất thử'})[a.status]
+ if(a.status==='delete'){if(b.status==='ok')return msg('Thu hồi máy trước khi xóa.');v.devices=v.devices.filter(x=>x!==b)}
+ else if(a.status!=='logout')b.status=a.status
+ event=b.label+' · '+({ok:'Duyệt',blocked:'Thu hồi',logout:'Đăng xuất thử',delete:'Xóa máy'})[a.status]
+ }else if(a.remove){
+ const email=a.email.trim().toLowerCase(),u=v.users.find(x=>x.email===email)
+ if(!u||u.r===0||u.on)return msg('Chỉ xóa được tài khoản phụ đã khóa.')
+ v.users=v.users.filter(x=>x!==u);v.devices=v.devices.filter(x=>x.email!==email);event=email+' · Đã xóa'
  }else{
  const email=a.email.trim().toLowerCase(),u=v.users.find(x=>x.email===email)
  if(u?.r===0||(!u&&v.users.length>=3))return msg('Tối đa 3 tài khoản, gồm cả trưởng thôn.')
@@ -315,11 +336,12 @@ function admin(a=null){
  if(!opened||r!==0)return
  confirmPin(pin=>demoAdmin(a,v=>{
  config=v
- main.innerHTML=B('‹ Quay lại','go("Thêm")')+'<h2>Quản lý tài khoản</h2><p>Bản thử trên máy · Không gửi email hay cấp quyền Google thật.</p>'+(v.users.length<3?B('Thêm tài khoản','account(-1)',true):'<small>Đã đủ 3 tài khoản mẫu</small>')+v.users.map((u,i)=>card('<b>'+esc(u.email)+'</b><p>'+roles[u.r]+(u.on?'':' · Đã khóa')+'</p>'+(u.r?B('Chỉnh quyền','account('+i+')'):''))).join('')+'<h2>Thiết bị</h2>'+v.devices.map((b,i)=>card('<b>'+esc(b.label)+'</b><p>'+esc(b.email)+' · '+esc(b.id.slice(0,8))+'</p>'+({ok:'Đã duyệt',blocked:'Đã khóa',pending:'Chờ duyệt'})[b.status]+'<br>'+(b.id===v.current?'Máy hiện tại':B(b.status==='ok'?'Thu hồi':'Duyệt','device('+i+')')+B('Đăng xuất','device('+i+',true)')))).join('')+'<h2>Lịch sử bảo mật</h2>'+v.log.map(x=>card(esc(x.join(' · ')))).join('')
+ main.innerHTML=B('‹ Quay lại','go("Thêm")')+'<h2>Quản lý tài khoản</h2><p>Bản thử trên máy · Không gửi email hay cấp quyền Google thật.</p>'+(v.users.length<3?B('Thêm tài khoản','account(-1)',true):'<small>Đã đủ 3 tài khoản mẫu</small>')+v.users.map((u,i)=>card('<b>'+esc(u.email)+'</b><p>'+roles[u.r]+(u.on?'':' · Đã khóa')+'</p>'+(u.r?B('Chỉnh quyền','account('+i+')')+(u.on?'':B('Xóa tài khoản','removeAccount('+i+')')):''))).join('')+'<h2>Thiết bị</h2>'+v.devices.map((b,i)=>card('<b>'+esc(b.label)+'</b><p>'+esc(b.email)+' · '+esc(b.id.slice(0,8))+'</p>'+({ok:'Đã duyệt',blocked:'Đã khóa',pending:'Chờ duyệt'})[b.status]+'<br>'+(b.id===v.current?'Máy hiện tại':B(b.status==='ok'?'Thu hồi':'Duyệt','device('+i+')')+(b.status==='ok'?B('Đăng xuất','device('+i+',1)'):B('Xóa máy','device('+i+',2)'))))).join('')+'<h2>Lịch sử bảo mật</h2>'+v.log.map(x=>card(esc(x.join(' · ')))).join('')
  $('#screen').scrollTo(0,0)
  }))
 }
-function device(i,out=false){const b=config.devices[i];admin({device:b.id,status:out?'logout':b.status==='ok'?'blocked':'ok'})}
+function device(i,mode=0){const b=config.devices[i];if(mode===2&&!confirm('Xóa máy '+b.label+' khỏi danh sách?'))return;admin({device:b.id,status:mode===1?'logout':mode===2?'delete':b.status==='ok'?'blocked':'ok'})}
+function removeAccount(i){const u=config.users[i];if(confirm('Xóa hẳn tài khoản '+u.email+' và các máy của tài khoản này?'))admin({email:u.email,remove:true})}
 function account(i){
  const u=config.users[i]||{email:'',r:1,on:true,rights:allowed_[1]}
  dlg.innerHTML='<form><h2>Phân quyền</h2><input type="email" id="mail" required placeholder="Email Google" value="'+esc(u.email)+'" '+(i>=0?'readonly':'')+'><select id="rank">'+options(roles.slice(1),roles[u.r])+'</select><p>Quyền thao tác trong phạm vi vai trò</p><div id="rights"></div><label><input id="enabled" type="checkbox" '+(u.on?'checked':'')+'> Cho phép đăng nhập</label><label><input id="reset" type="checkbox"> Đặt lại PIN lần đăng nhập tới</label><button class="go">Lưu</button> '+B('Hủy','dlg.close()')+'</form>'
@@ -347,14 +369,14 @@ function save(a,pin){
  const u=accounts().users.find(x=>x.r===r)
  if(u&&!u.on){r=0;msg('Vai trò này đã bị khóa trong bản thử.')}
  rights=r===0?allowed_[0]:u?.rights||allowed_[r]
- full=JSON.parse(localStorage.getItem('ha4')||'null')||sample()
- if(a){check(full.NhatKy.length===rev,'Tải lại trước khi ghi');change(full,a,r,roles[r],today(),Date.now().toString());localStorage.setItem('ha4',JSON.stringify(full))}
- rev=full.NhatKy.length;d=view(JSON.parse(JSON.stringify(full)),r);go(page);if(a)msg('Đã lưu trên máy thử.')
+ full=JSON.parse(localStorage.getItem('ha4')||'null')||sample_()
+ if(a){check(full.NhatKy.length===rev,'Tải lại trước khi ghi');change_(full,a,r,roles[r],today(),Date.now().toString());localStorage.setItem('ha4',JSON.stringify(full))}
+ rev=full.NhatKy.length;d=view_(JSON.parse(JSON.stringify(full)),r);go(page);if(a)msg('Đã lưu trên máy thử.')
  }catch(e){fail(e)}
  }else call('api',[token,a?{...a,rev}:null,pin],v=>{({d,r,rev,url,rights}=v);go(page);if(a)msg('Đã lưu vào sổ.')})
 }
 function go(p){
- page=p;msg('');$('#screen').scrollTo(0,0);rows=[]
+ page=p;document.body.dataset.page=p;msg('');$('#screen').scrollTo(0,0);rows=[]
  $('#role').textContent=(demo?'Mẫu · ':'')+roles[r]
  $('#tools').innerHTML=vaoThang?'':B('Khóa','freeze()',true)+B('Thoát','logout()')
  $('nav').innerHTML=['Trang chủ','Hộ dân',...(r===1?[]:['Thu tiền']),'Báo cáo','Thêm'].map(n=>B(n,"go('"+n+"')",p===n)).join('')
@@ -371,12 +393,13 @@ function go(p){
  else if(p==='Sổ quỹ')ledger()
  else if(p==='Công việc')tasks()
  else if(p==='Báo cáo')reports()
- else main.innerHTML='<h2>Quản lý</h2><div class="grid">'+[...(r===2?[]:['Nhân khẩu','Hội đoàn','Công việc']),...(r===1?[]:['Sổ quỹ']),...(r===0?['Nhật ký']:[])].map(n=>B(n,"go('"+n+"')")).join('')+(r===0?B('Quản lý tài khoản','admin()'):'')+'</div>' + B('Tải lại','sync()')+(url?'<a target="_blank" href="'+esc(url)+'">Mở Google Sheets · Tải Excel</a>':'')+(r===0&&p==='Nhật ký'?d.NhatKy.slice().reverse().map(x=>card(esc(x.join(' · ')))).join(''):'')
+ else main.innerHTML=sectionLine('Quản lý',B('Tải lại','sync()'))+'<div class="grid">'+[...(r===2?[]:['Nhân khẩu','Hội đoàn','Công việc']),...(r===1?[]:['Sổ quỹ']),...(r===0?['Nhật ký']:[])].map(n=>B(n,"go('"+n+"')")).join('')+(r===0?B('Quản lý tài khoản','admin()'):'')+'</div>'+(url?'<a target="_blank" href="'+esc(url)+'">Mở Google Sheets · Tải Excel</a>':'')+(r===0&&p==='Nhật ký'?d.NhatKy.slice().reverse().map(x=>card(esc(x.join(' · ')))).join(''):'')
 }
 const household=h=>d.Ho.indexOf(h),members=id=>d.Dan.filter(v=>v[6]===id)
 function quick(s){$('#quick').innerHTML=s?d.Ho.filter(h=>matchHome(h,norm(s))).sort((a,b)=>score(b,s)-score(a,s)).slice(0,6).map(homeCard).join('')||'Không tìm thấy':''}
 function matchHome(h,s){return norm(h.join(' ')).includes(s)||members(h[0]).some(v=>norm(v[1]).includes(s))}
 function dashboard(){
+ if(!d.Dot.length)return hero('<small>Tồn quỹ</small><b class="big">'+money(sum(d.Quy,5))+'</b>')+card('<h2>Tiến độ thu tiền</h2><p>Chưa có đợt thu</p>'+(rights.includes('Đợt')?B('+ Đợt thu','createFee()',true):'')+B('Sổ quỹ','go("Sổ quỹ")')+B('Chi từ quỹ','expense()'))
  const map=paidMap(),v=d.Dot[selected]||d.Dot[0],a=d.Muc.filter(x=>x[0]===v[0]),got=a.reduce((s,x)=>s+(map.get(key(x))||0),0),total=sum(a,4),pct=total?Math.round(100*got/total):0
  return hero('<small>Tồn quỹ · Dữ liệu mẫu</small><b class="big">'+money(sum(d.Quy,5))+'</b>')+'<div class="stats"><article>Hộ dân<b>'+d.Ho.length+'</b></article><article>'+(r===2?'Phiếu quỹ<b>'+d.Quy.length:'Nhân khẩu<b>'+d.Dan.filter(active).length.toLocaleString('vi-VN'))+'</b></article></div>'+card('<h2>Tiến độ thu tiền</h2><select aria-label="Đợt thu" onchange="selected=this.selectedIndex;go(\'Báo cáo\')">'+d.Dot.map(f=>'<option '+(f===v?'selected':'')+'>'+esc(f[1])+'</option>').join('')+'</select><div class="line"><b>'+money(got)+'</b><strong>'+pct+'%</strong></div><div class="meter"><div style="width:'+pct+'%"></div></div><p>Còn thu '+money(total-got)+'</p>'+B('Thu tiền','go("Thu tiền")',true)+B('Sổ quỹ','go("Sổ quỹ")')+B('Chi từ quỹ','expense()'))
 }
@@ -482,7 +505,8 @@ function residents(p){
  search(p,d.Dan,personCard,clubs+(r===0?B('+ Tạo hội','form("Hội","",[["Tên hội"]])'):'')+B('+ Nhân khẩu','editPerson()')+'<select id="club" onchange="drawRows()">'+options(['Tất cả hội',...d.Hoi.flat()])+'</select><select id="state" onchange="drawRows()">'+options(['Mọi trạng thái',...states])+'</select>',v=>(p!=='Hội đoàn'||v[9])&&(!$('#club').selectedIndex||has(v[9],$('#club').value))&&(!$('#state').selectedIndex||v[8]===$('#state').value))
 }
 function form(op,id,fields,extra='',fn=null){
- pic='';dlg.innerHTML='<form><h2>'+esc(op==='Chi'?'Chi từ quỹ thôn':op)+'</h2>'+fields.map(([label,value='',kind='text',optional=false])=>'<label>'+esc(label)+(Array.isArray(kind)?'<select class="field">'+options(kind,value)+'</select>':'<input class="field" type="'+kind+'" value="'+esc(value)+'" '+(optional?'':'required')+' maxlength="490">')+'</label>').join('')+extra+'<p id="warn"></p><button class="go">Lưu</button> '+B('Hủy','dlg.close()')+'</form>'
+ pic='';dlg.innerHTML='<form><h2>'+esc(op==='Chi'?'Chi từ quỹ thôn':op)+'</h2>'+fields.map(([label,value='',kind='text',optional=false])=>'<label>'+esc(label)+(Array.isArray(kind)?'<select class="field">'+options(kind,value)+'</select>':'<input class="field" type="'+kind+'" value="'+esc(value)+'" '+(optional?'':'required')+' maxlength="490">')+'</label>').join('')+extra+'<p id="warn"></p><div class="formbar"><button class="go">Lưu</button>'+B('Hủy','dlg.close()')+'</div></form>'
+ dlg.querySelectorAll('label').forEach(l=>{const i=l.querySelector('input.field');if(i&&/dd\/mm\/yyyy/.test(l.textContent)){i.inputMode='numeric';i.placeholder='dd/mm/yyyy';i.oninput=()=>{const n=i.value.replace(/\D/g,'').slice(0,8);i.value=n.length>4?n.slice(0,2)+'/'+n.slice(2,4)+'/'+n.slice(4):n.length>2?n.slice(0,2)+'/'+n.slice(2):n}}})
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const x=Array.from(dlg.querySelectorAll('.field'),v=>v.value.trim()),a={op,id,x}
  if(fn&&fn(a)===false)return
  if(pic)a.photo=pic
@@ -518,20 +542,29 @@ function collect(i,n){
  form('Thu',String(i),[['Số tiền · '+m[3],m[4]-n,'number'],['Nội dung','Tiền mặt']],'<p>'+esc(m[1])+' · Có thể đóng một phần</p>',a=>{a.ref=JSON.stringify(m);a.paid=n;return confirm('Xác nhận thu '+money(+a.x[0])+' của '+m[3]+'?')})
 }
 function fees(){
+ if(!d.Dot.length){title='Thu tiền';rows=[];main.innerHTML='<h2>Thu tiền</h2>'+card('<p>Chưa có đợt thu</p>'+(rights.includes('Đợt')?B('+ Đợt thu','createFee()',true):'')+B('Sổ quỹ','go("Sổ quỹ")'));return}
  const f=d.Dot[selected]||d.Dot[0],map=paidMap(),items=d.Muc.filter(m=>m[0]===f[0]),got=items.reduce((s,m)=>s+(map.get(key(m))||0),0)
  search('Thu tiền',items,m=>feeCard(m,map),(r===0?B('+ Đợt thu','createFee()'):'')+B('Sổ quỹ','go("Sổ quỹ")')+'<select onchange="selected=this.selectedIndex;fees()">'+d.Dot.map(v=>'<option '+(v===f?'selected':'')+'>'+esc(v[1]+' · '+v[2])+'</option>').join('')+'</select>'+hero('Đã thu <b>'+money(got)+'</b><br>Còn lại '+money(sum(items,4)-got))+'<select id="state" onchange="drawRows()">'+options(['Tất cả','Chưa thu','Một phần','Đã đủ','Miễn'])+'</select>',m=>!$('#state').selectedIndex||stateOf(m,map)===$('#state').value)
 }
 function createFee(){form('Đợt','',[['Tên đợt và năm'],['Tính theo','Hộ',['Hộ','Cá nhân','Tại thôn',...d.Hoi.flat()]],['Mức thu',50000,'number'],...types.slice(1).map(t=>['Giảm % · '+t,0,'number'])],'',()=>{selected=d.Dot.length})}
+let quarters=[]
+function lockQuarter(i){const q=quarters[i];if(q&&confirm('Khóa quý '+q+'?'))sync({op:'Khóa',id:q})}
 function ledger(){
- const qs=[...new Set([period(today()),...d.Quy.map(v=>v[8])])].sort().reverse()
+ const qs=quarters=[...new Set([period(today()),...d.Quy.map(v=>v[8])])].sort().reverse()
  search('Sổ quỹ',d.Quy.slice().reverse(),v=>card('<small>'+esc(v[1]+' · '+v[7])+'</small><br><b>'+money(v[5])+'</b><p>'+esc(v[3]+' '+v[6])+'</p><small>'+esc(v[0])+'</small><br>'+(r===0&&v[8]===period(today())&&!v[6].startsWith('Đảo #')?B('Đảo phiếu','reverse('+d.Quy.indexOf(v)+')'):'')),hero('Tồn quỹ <b>'+money(sum(d.Quy,5))+'</b>')+B('+ Chi từ quỹ','expense()')+qs.map((q,i)=>{
  const a=d.Quy.filter(v=>v[8]===q)
- return card('<b>'+q+'</b> '+(d.Khoa.some(v=>v[0]===q)?'Đã khóa':r===0?B('Khóa quý','if(confirm("Khóa quý này?"))sync({op:"Khóa",id:"'+q+'"})'):'')+'<br>Thu '+money(sum(a.filter(v=>v[5]>0),5))+' · Chi '+money(-sum(a.filter(v=>v[5]<0),5)))
+ return card('<b>'+esc(q)+'</b> '+(d.Khoa.some(v=>v[0]===q)?'Đã khóa':r===0?B('Khóa quý','lockQuarter('+i+')'):'')+'<br>Thu '+money(sum(a.filter(v=>v[5]>0),5))+' · Chi '+money(-sum(a.filter(v=>v[5]<0),5)))
  }).join(''))
 }
 function reverse(i){form('Đảo phiếu',d.Quy[i][0],[['Lý do điều chỉnh']],'Phiếu gốc vẫn được giữ.',()=>confirm('Lập phiếu ngược dấu?'))}
 function tasks(){
- search('Công việc',d.Viec.filter(v=>v[3].startsWith(dayFilter||month)&&(!kind||v[1]===kind)).sort((a,b)=>a[3].localeCompare(b[3])),v=>card('<small>'+esc(v[1]+' · '+v[3]+' · '+v[4])+'</small><h2>'+esc(v[2])+'</h2>'+esc(v[5])+'<br>'+(String(v[6]).startsWith('https://drive.google.com/')?'<a target="_blank" href="'+esc(v[6])+'">Ảnh Drive</a>':String(v[6]).startsWith('data:image/jpeg;base64,')?'<img src="'+esc(v[6])+'">':'')+B('Cập nhật','task('+d.Viec.indexOf(v)+')')+(v[1]==='Họp thôn'?B('Điểm danh · '+(v[7]?v[7].split('|').length:0),'attend('+d.Viec.indexOf(v)+')'):'')),B('+ Thêm việc, họp, phản ánh','task()',true)+calendar())
+ search('Công việc',d.Viec.filter(v=>v[3].startsWith(dayFilter||month)&&(!kind||v[1]===kind)).sort((a,b)=>a[3].localeCompare(b[3])),v=>card('<small>'+esc(v[1]+' · '+v[3]+' · '+v[4])+'</small><h2>'+esc(v[2])+'</h2>'+esc(v[5])+'<br>'+(/^(drive:|https:\/\/drive\.google\.com\/)/.test(String(v[6]))?B('Xem ảnh','viewPhoto('+d.Viec.indexOf(v)+')'):String(v[6]).startsWith('data:image/jpeg;base64,')?'<img src="'+esc(v[6])+'">':'')+B('Cập nhật','task('+d.Viec.indexOf(v)+')')+(v[1]==='Họp thôn'?B('Điểm danh · '+(v[7]?v[7].split('|').length:0),'attend('+d.Viec.indexOf(v)+')'):'')),B('+ Thêm việc, họp, phản ánh','task()',true)+calendar())
+}
+function viewPhoto(i){
+ const v=d.Viec[i]
+ if(!demo)call('anh',[token,v[0]],s=>{
+ if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s))return msg('Không đọc được ảnh.')
+ dlg.innerHTML='<h2>'+esc(v[2])+'</h2><img alt="Ảnh" src="'+s+'"><div class="formbar">'+B('Đóng','dlg.close()')+'</div>';dlg.showModal()})
 }
 function task(i){
  const v=d.Viec[i]||[]
@@ -563,7 +596,7 @@ function excel(){
  let data=rows.map(v=>v.slice()),labels=heads[k].split('|')
  if(k==='Dan'){data.forEach(v=>v.splice(4,1));labels.splice(4,1)}
  if(k==='Ho'&&r===2)labels=labels.slice(0,3)
- if(k==='Viec')data.forEach(v=>{if(String(v[6]).startsWith('data:'))v[6]='Ảnh cục bộ'})
+ if(k==='Viec')data.forEach(v=>{if(v[6])v[6]='Có ảnh'})
  if(k==='Muc'){const m=paidMap();labels.push('Đã thu','Còn lại','Trạng thái');data.forEach(v=>{const n=m.get(key(v))||0;v.push(n,v[4]-n,stateOf(v,m))})}
  if(k==='Ho'){labels.push('Tình trạng thu');data.forEach(v=>{while(v.length<labels.length-1)v.push('');v.push(r===1?'':statusMap.get(v[0])||'Chưa có đợt thu')})}
  if(k==='Muc'||k==='Quy'){labels.push('Tên đợt thu');data.forEach(v=>v.push(d.Dot.find(f=>f[0]===v[k==='Muc'?0:2])?.[1]||''))}
