@@ -1,6 +1,8 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Sổ thôn Hòa An · bản thử</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:940px;font:17px/1.55 system-ui;background:#f2f6f3;color:#173b34;padding:0 15px 100px}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 0}h1,h2,p{margin:5px 0}h1{font-size:25px}h2{font-size:21px}small{color:#49695f}button,input,select,a{font:inherit;border:1px solid #b9d1c6;background:white;color:#075b4b;padding:11px;border-radius:13px;max-width:100%;font-weight:600;cursor:pointer}input,select{width:100%;display:block;color:#18322d;margin:4px 0 10px;font-weight:400}button:hover,.on,.go{background:#00654e;color:white}nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:940px;background:white;padding:8px 4px 16px;box-shadow:0 -3px 20px #1232;gap:2px}nav button{flex:1;border:0;padding:12px 0;font-size:15px}article,.hero{background:white;padding:16px;margin:10px 0;border-radius:18px;overflow-wrap:anywhere;box-shadow:0 2px 6px #1432}.hero{background:#064f43;color:white}.hero small{color:#c1e7dc}b{font-size:20px}article button,.hero button{margin:4px 3px 3px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid button{font-size:18px;padding:18px 4px}.line>*{min-width:0}dialog{width:min(94%,530px);border:0;border-radius:20px;color:inherit;max-height:90vh}dialog::backdrop{background:#052b2699}label{display:block;margin-top:7px}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle}#alert{background:#fff0cd;color:#653300;position:sticky;top:0;z-index:3}#alert:not(:empty){padding:12px}a{display:inline-block;margin:6px 0}img{max-width:100%}#veil{position:fixed;inset:0;background:#fffd;text-align:center;padding-top:35vh;z-index:8}button{touch-action:manipulation}
+*{box-sizing:border-box}body{margin:auto;max-width:940px;font:17px/1.55 system-ui;background:#f2f6f3;color:#173b34;padding:0 15px 100px}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:18px 0}h1,h2,p{margin:5px 0}h1{font-size:25px}h2{font-size:21px}small{color:#49695f}button,input,select,a{font:inherit;border:1px solid #b9d1c6;background:white;color:#075b4b;padding:11px;border-radius:13px;max-width:100%;font-weight:600;cursor:pointer}input,select{width:100%;display:block;color:#18322d;margin:4px 0 10px;font-weight:400}button:hover,.on,.go{background:#00654e;color:white}nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:940px;background:white;padding:8px 4px 16px;box-shadow:0 -3px 20px #1232;gap:2px}nav button{flex:1;border:0;padding:12px 0;font-size:15px}article,.hero{background:white;padding:16px;margin:10px 0;border-radius:18px;overflow-wrap:anywhere;box-shadow:0 2px 6px #1432}.hero{background:#064f43;color:white}.hero small{color:#c1e7dc}b{font-size:20px}article button,.hero button{margin:4px 3px 3px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid button{font-size:18px;padding:18px 4px}.line>*{min-width:0}dialog{width:min(94%,530px);border:0;border-radius:20px;color:inherit;max-height:90vh}dialog::backdrop{background:#052b2699}label{display:block;margin-top:7px}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle}
+label:has(>input[type=checkbox]){display:flex;gap:10px;align-items:flex-start;font-weight:500;padding:5px 0}
+label>input[type=checkbox]{flex:none;margin:1px 0 0}#alert{background:#fff0cd;color:#653300;position:sticky;top:0;z-index:3}#alert:not(:empty){padding:12px}a{display:inline-block;margin:6px 0}img{max-width:100%}#veil{position:fixed;inset:0;background:#fffd;text-align:center;padding-top:35vh;z-index:8}button{touch-action:manipulation}
 article button svg{margin-right:5px;width:19px;height:19px}
 body{background:#f5f8f5;color:#16382f;font-family:system-ui;max-width:840px}header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#064533,#067554);color:white;padding:20px 17px 43px;margin:0 -15px 21px;border-radius:0 0 26px 26px}header small,.hero small{color:#def9eb}header h1{font-size:26px;letter-spacing:-.8px;margin:0}header button{font-size:14px;background:#054333ac;color:white;border-color:#ffffff66;padding:10px}#tools{display:flex;gap:4px;align-self:flex-start}header svg{position:absolute;right:0;bottom:0;width:185px;z-index:-1}
 nav{max-width:840px;padding:7px 3px max(9px,env(safe-area-inset-bottom));box-shadow:0 -3px 22px #11392411;border-top:1px solid #deebe4}
@@ -78,6 +80,7 @@ dialog{max-height:85dvh;overflow:auto}
 .balance .line strong{font-size:22px;color:#a03c12}
 
 #net{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;min-height:28px;padding:2px 10px;border:0;border-radius:99px;font-size:12.5px;font-weight:600;background:#dff3e7;color:#0b5a3c;width:auto}
+#net[hidden]{display:none}
 #net:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 #net.off{background:#fff0d2;color:#8a4b00}#net.bad{background:#fde2dc;color:#a03c12}
 .clash{background:#fff;border:1px solid #f0c9bc;border-radius:16px;padding:13px;margin:10px 0}
@@ -704,7 +707,7 @@ function go(p){
  else if(p==='Công việc')tasks()
  else if(p==='Báo cáo')reports()
  else if(p==='Đồng bộ')syncView()
- else main.innerHTML=sectionLine('Quản lý',B('Đồng bộ','go("Đồng bộ")')+B('Tải lại','sync()'))+(needGoogle&&!demo?card('<b>Cần đăng nhập Google lại</b><p>Đã quá 30 ngày hoặc máy đã bị đăng xuất. Thay đổi chờ gửi vẫn giữ trên máy.</p>'+B('Đăng nhập Google lại','freeze(false);entry()',true)):'')+'<div class="grid">'+[...(r===2?[]:['Nhân khẩu','Hội đoàn','Công việc']),...(r===1?[]:['Sổ quỹ']),...(r===0?['Nhật ký']:[])].map(n=>B(n,"go('"+n+"')")).join('')+(r===0?B('Quản lý tài khoản','admin()'):'')+'</div>'+(url?'<a target="_blank" href="'+esc(url)+'">Mở Google Sheets · Tải Excel</a>':'')+(r===0&&p==='Nhật ký'?d.NhatKy.slice().reverse().map(x=>card(esc(x.join(' · ')))).join(''):'')
+ else main.innerHTML=sectionLine('Quản lý',B('Đồng bộ','go("Đồng bộ")')+B('Tải lại','sync()'))+(needGoogle&&!demo?'<article class="clash"><b>Cần đăng nhập Google lại</b><p>Đã quá 30 ngày hoặc máy đã bị đăng xuất. Thay đổi chờ gửi vẫn giữ trên máy.</p><div class="actionset">'+B('Đăng nhập Google lại','freeze(false);entry()',true)+'</div></article>':'')+'<div class="grid">'+[...(r===2?[]:['Nhân khẩu','Hội đoàn','Công việc']),...(r===1?[]:['Sổ quỹ']),...(r===0?['Nhật ký']:[])].map(n=>B(n,"go('"+n+"')")).join('')+(r===0?B('Quản lý tài khoản','admin()'):'')+'</div>'+(url?'<a target="_blank" href="'+esc(url)+'">Mở Google Sheets · Tải Excel</a>':'')+(r===0&&p==='Nhật ký'?d.NhatKy.slice().reverse().map(x=>card(esc(x.join(' · ')))).join(''):'')
 }
 const household=h=>d.Ho.indexOf(h),members=id=>d.Dan.filter(v=>v[6]===id)
 function quick(s){$('#quick').innerHTML=s?d.Ho.filter(h=>matchHome(h,norm(s))).sort((a,b)=>score(b,s)-score(a,s)).slice(0,6).map(homeCard).join('')||'Không tìm thấy':''}
@@ -712,7 +715,7 @@ function matchHome(h,s){return norm(h.join(' ')).includes(s)||members(h[0]).some
 function dashboard(){
  if(!d.Dot.length)return hero('<small>Tồn quỹ</small><b class="big">'+money(sum(d.Quy,5))+'</b>')+card('<h2>Tiến độ thu tiền</h2><p>Chưa có đợt thu</p>'+(rights.includes('Đợt')?B('+ Đợt thu','createFee()',true):'')+B('Sổ quỹ','go("Sổ quỹ")')+B('Chi từ quỹ','expense()'))
  const map=paidMap(),v=d.Dot[selected]||d.Dot[0],a=d.Muc.filter(x=>x[0]===v[0]),got=a.reduce((s,x)=>s+(map.get(key(x))||0),0),total=sum(a,4),pct=total?Math.round(100*got/total):0
- return hero('<small>Tồn quỹ · Dữ liệu mẫu</small><b class="big">'+money(sum(d.Quy,5))+'</b>')+'<div class="stats"><article>Hộ dân<b>'+d.Ho.length+'</b></article><article>'+(r===2?'Phiếu quỹ<b>'+d.Quy.length:'Nhân khẩu<b>'+d.Dan.filter(active).length.toLocaleString('vi-VN'))+'</b></article></div>'+card('<h2>Tiến độ thu tiền</h2><select aria-label="Đợt thu" onchange="selected=this.selectedIndex;go(\'Báo cáo\')">'+d.Dot.map(f=>'<option '+(f===v?'selected':'')+'>'+esc(f[1])+'</option>').join('')+'</select><div class="line"><b>'+money(got)+'</b><strong>'+pct+'%</strong></div><div class="meter"><div style="width:'+pct+'%"></div></div><p>Còn thu '+money(total-got)+'</p>'+B('Thu tiền','go("Thu tiền")',true)+B('Sổ quỹ','go("Sổ quỹ")')+B('Chi từ quỹ','expense()'))
+ return hero('<small>Tồn quỹ'+(demo?' · Dữ liệu mẫu':'')+'</small><b class="big">'+money(sum(d.Quy,5))+'</b>')+'<div class="stats"><article>Hộ dân<b>'+d.Ho.length+'</b></article><article>'+(r===2?'Phiếu quỹ<b>'+d.Quy.length:'Nhân khẩu<b>'+d.Dan.filter(active).length.toLocaleString('vi-VN'))+'</b></article></div>'+card('<h2>Tiến độ thu tiền</h2><select aria-label="Đợt thu" onchange="selected=this.selectedIndex;go(\'Báo cáo\')">'+d.Dot.map(f=>'<option '+(f===v?'selected':'')+'>'+esc(f[1])+'</option>').join('')+'</select><div class="line"><b>'+money(got)+'</b><strong>'+pct+'%</strong></div><div class="meter"><div style="width:'+pct+'%"></div></div><p>Còn thu '+money(total-got)+'</p>'+B('Thu tiền','go("Thu tiền")',true)+B('Sổ quỹ','go("Sổ quỹ")')+B('Chi từ quỹ','expense()'))
 }
 let statusMap,tab=0
 function contact(h,allowAdd=true){
@@ -788,7 +791,7 @@ function multi(){
  form('Gộp',h,[],list.map(([m,j,n])=>'<label><input type="checkbox" value="'+j+'">'+esc(m[3]+' · '+d.Dot.find(v=>v[0]===m[0])[1]+' · '+money(n))+'</label>').join(''),a=>{a.items=checked();return a.items.length>0&&confirm('Thu đủ các khoản đã chọn · '+money(list.reduce((t,[m,j,n])=>t+(a.items.includes(String(j))?n:0),0))+'?')})
 }
 function importRows(){
- form('Nhập','',[],'Chỉ dùng dữ liệu giả. Sao chép 8 cột từ Excel, ngày dd/mm/yyyy, ĐDCN đủ 12 số, không trùng. Chỉ thêm mới.<textarea style="width:100%" rows="7" id="paste"></textarea>',a=>{
+ form('Nhập','',[],(demo?'Chỉ dùng dữ liệu giả. ':'')+'Sao chép 8 cột từ Excel, ngày dd/mm/yyyy, ĐDCN đủ 12 số, không trùng. Chỉ thêm mới.<textarea style="width:100%" rows="7" id="paste"></textarea>',a=>{
  a.data=$('#paste').value.trim().split(/\r?\n/).map(l=>l.split('\t').map(v=>v.trim())).filter(v=>v[0].toUpperCase()!=='STT')
  return confirm('Thêm '+a.data.length+' dòng?')})
 }
@@ -816,7 +819,7 @@ function residents(p){
  search(p,d.Dan,personCard,clubs+(r===0?B('+ Tạo hội','form("Hội","",[["Tên hội"]])'):'')+B('+ Nhân khẩu','editPerson()')+'<select id="club" onchange="drawRows()">'+options(['Tất cả hội',...d.Hoi.flat()])+'</select><select id="state" onchange="drawRows()">'+options(['Mọi trạng thái',...states])+'</select>',v=>(p!=='Hội đoàn'||v[9])&&(!$('#club').selectedIndex||has(v[9],$('#club').value))&&(!$('#state').selectedIndex||v[8]===$('#state').value))
 }
 function form(op,id,fields,extra='',fn=null){
- pic='';dlg.innerHTML='<form><h2>'+esc(op==='Chi'?'Chi từ quỹ thôn':op)+'</h2>'+fields.map(([label,value='',kind='text',optional=false])=>'<label>'+esc(label)+(Array.isArray(kind)?'<select class="field">'+options(kind,value)+'</select>':'<input class="field" type="'+kind+'" value="'+esc(value)+'" '+(optional?'':'required')+' maxlength="490">')+'</label>').join('')+extra+'<p id="warn"></p><div class="formbar"><button class="go">Lưu</button>'+B('Hủy','dlg.close()')+'</div></form>'
+ pic='';dlg.innerHTML='<form><h2>'+esc({'Chi':'Chi từ quỹ thôn','Thu':'Ghi thu tiền','Gộp':'Thu gộp nhiều khoản','Hộ':'Thông tin hộ','Người':'Thông tin nhân khẩu','Việc':'Công việc','Họp':'Điểm danh họp','Đợt':'Tạo đợt thu','Ủng hộ':'Ủng hộ tự nguyện','Nhập':'Nhập từ Excel','Hội':'Tạo hội'}[op]||op)+'</h2>'+fields.map(([label,value='',kind='text',optional=false])=>'<label>'+esc(label)+(Array.isArray(kind)?'<select class="field">'+options(kind,value)+'</select>':'<input class="field" type="'+kind+'" value="'+esc(value)+'" '+(optional?'':'required')+' maxlength="490">')+'</label>').join('')+extra+'<p id="warn"></p><div class="formbar"><button class="go">Lưu</button>'+B('Hủy','dlg.close()')+'</div></form>'
  dlg.querySelectorAll('label').forEach(l=>{const i=l.querySelector('input.field');if(i&&/dd\/mm\/yyyy/.test(l.textContent)){i.inputMode='numeric';i.placeholder='dd/mm/yyyy';i.oninput=()=>{const n=i.value.replace(/\D/g,'').slice(0,8);i.value=n.length>4?n.slice(0,2)+'/'+n.slice(2,4)+'/'+n.slice(4):n.length>2?n.slice(0,2)+'/'+n.slice(2):n}}})
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const x=Array.from(dlg.querySelectorAll('.field'),v=>v.value.trim()),a={op,id,x}
  if(fn&&fn(a)===false)return
@@ -879,7 +882,7 @@ function viewPhoto(i){
 }
 function task(i){
  const v=d.Viec[i]||[]
- form('Việc',v[0]||'',[['Loại',v[1]||kind||'Họp thôn',['Phản ánh','Họp thôn','Nhắc việc']],['Nội dung',v[2]],['Ngày',v[3]||dayFilter||(month===today().slice(0,7)?today():month+'-01'),'date'],['Tiến độ',v[4],['Mới','Đang xử lý','Đã báo xã','Hoàn thành']],['Vị trí',v[5],'text',true]],B('Lấy GPS','gps()')+'<input type="file" accept="image/*" onchange="photo(this)">')
+ form('Việc',v[0]||'',[['Loại',v[1]||kind||'Họp thôn',['Phản ánh','Họp thôn','Nhắc việc']],['Nội dung',v[2]],['Ngày',v[3]||dayFilter||(month===today().slice(0,7)?today():month+'-01'),'date'],['Tiến độ',v[4],['Mới','Đang xử lý','Đã báo xã','Hoàn thành']],['Vị trí',v[5],'text',true]],MODE==='app'?'<p><small>Lấy vị trí GPS và gắn ảnh: tạm làm trên trang web. App sẽ có ở bản cập nhật sau.</small></p>':B('Lấy GPS','gps()')+'<input type="file" accept="image/*" onchange="photo(this)">')
 }
 function gps(){navigator.geolocation.getCurrentPosition(v=>dlg.querySelectorAll('.field')[4].value=v.coords.latitude+', '+v.coords.longitude,()=>$('#warn').textContent='Không có quyền GPS. Hãy nhập vị trí.')}
 function photo(el){
@@ -893,7 +896,7 @@ function attend(i){
  const v=d.Viec[i]
  form('Họp',v[0],[],'<button class="go">Lưu điểm danh</button><input placeholder="Tìm hộ" oninput="filterChecks(this.value)">'+d.Ho.map(h=>'<label><input type="checkbox" value="'+esc(h[0])+'" '+(has(v[7],h[0])?'checked':'')+'> '+esc(h[0]+' · '+h[1])+'</label>').join(''),a=>{a.x=checked()})
 }
-function filterChecks(s){dlg.querySelectorAll('label').forEach(l=>l.style.display=norm(l.textContent).includes(norm(s))?'block':'none')}
+function filterChecks(s){dlg.querySelectorAll('label').forEach(l=>l.style.display=norm(l.textContent).includes(norm(s))?'':'none')}
 function reports(){
  if(r===2){main.innerHTML=dashboard();return}
  const single=new Map();d.Dan.filter(active).forEach(v=>single.set(v[6],(single.get(v[6])||0)+1));const a=d.Dan.filter(active),year=+today().slice(0,4)
@@ -957,7 +960,7 @@ function welcome(){
 function validServer(x){return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(x)}
 function connect(){
  $('nav').innerHTML='';$('#tools').innerHTML=''
- main.innerHTML='<article class="sign"><h2>Kết nối sổ thôn</h2><p>Dán đường dẫn /exec của sổ do trưởng thôn cung cấp. Chỉ cần làm một lần.</p><form id="endpoint"><label>Đường dẫn kết thúc bằng /exec<input id="address" required type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><div class="formbar"><button class="go">Lưu và đăng nhập</button></div></form>'+(MODE==='app'?'<a href="Demo.html">Dùng thử với dữ liệu mẫu</a>':B('Quay lại','welcome()'))+'</article>'
+ main.innerHTML='<article class="sign"><h2>Kết nối sổ thôn</h2><p>Dán đường dẫn /exec của sổ do trưởng thôn cung cấp. Chỉ cần làm một lần.</p><form id="endpoint"><label>Đường dẫn kết thúc bằng /exec<input id="address" required type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><button class="go">Lưu và đăng nhập</button></form>'+(MODE==='app'?'<a href="Demo.html">Dùng thử với dữ liệu mẫu</a>':B('Quay lại','welcome()'))+'</article>'
  $('#address').value=cfg('haEndpoint')
  $('#endpoint').onsubmit=e=>{e.preventDefault();const x=$('#address').value.trim();if(!validServer(x))return msg('Địa chỉ không hợp lệ. Hãy kiểm tra đường dẫn /exec.');cfg('haEndpoint',x);msg('');entry()}
 }
