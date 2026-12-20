@@ -76,10 +76,18 @@ dialog{max-height:85dvh;overflow:auto}
 .balance .line{flex-wrap:wrap}.balance summary span{float:right;color:#a03c12;margin-left:6px}
 .balance summary:after{content:"";display:block;clear:both}
 .balance .line strong{font-size:22px;color:#a03c12}
+
+#net{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;min-height:28px;padding:2px 10px;border:0;border-radius:99px;font-size:12.5px;font-weight:600;background:#dff3e7;color:#0b5a3c;width:auto}
+#net:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+#net.off{background:#fff0d2;color:#8a4b00}#net.bad{background:#fde2dc;color:#a03c12}
+.clash{background:#fff;border:1px solid #f0c9bc;border-radius:16px;padding:13px;margin:10px 0}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.diff>div{background:#f4f8f6;border-radius:10px;padding:8px;font-size:14px;overflow-wrap:anywhere}
+.diff small{color:#5b6b64;font-weight:600}
 </style>
-<div id="screen"><header><div><h1>Thôn Hòa An</h1><small id="role">Sổ quản lý thôn</small></div><div id="tools"></div><svg viewBox="0 0 220 83" aria-hidden="true"><circle cx="156" cy="39" r="21" fill="#ffde88"/><path fill="#41976e" d="M0 83Q54 13 125 55Q186 7 220 34V83"/><path fill="#7abc60" d="M0 83Q130 55 220 45V83"/><path fill="#fffbdb" d="M116 59V43L130 31L144 43V59M164 53V37L175 28L186 37V53"/><path fill="#ffa367" d="M110 44L129 27H151L165 44H143L130 33L119 44M158 38L175 24H191L205 38H186L175 29L166 38"/><path stroke="#105840" stroke-width="6" d="M130 58V47M175 54V42M98 65V36"/><ellipse cx="98" cy="39" rx="11" ry="19" fill="#8ed55e"/><path fill="#b7dd69" d="M5 83Q93 45 220 59V83"/><path fill="#589d44" d="M45 83Q92 59 182 57Q107 62 80 83M112 83Q134 62 205 58Q166 63 147 83M168 83Q195 62 220 62V83"/></svg>
+<div id="screen"><header><div><h1>Thôn Hòa An</h1><small id="role">Sổ quản lý thôn</small><br><button type="button" id="net" hidden onclick="go('Đồng bộ')"></button></div><div id="tools"></div><svg viewBox="0 0 220 83" aria-hidden="true"><circle cx="156" cy="39" r="21" fill="#ffde88"/><path fill="#41976e" d="M0 83Q54 13 125 55Q186 7 220 34V83"/><path fill="#7abc60" d="M0 83Q130 55 220 45V83"/><path fill="#fffbdb" d="M116 59V43L130 31L144 43V59M164 53V37L175 28L186 37V53"/><path fill="#ffa367" d="M110 44L129 27H151L165 44H143L130 33L119 44M158 38L175 24H191L205 38H186L175 29L166 38"/><path stroke="#105840" stroke-width="6" d="M130 58V47M175 54V42M98 65V36"/><ellipse cx="98" cy="39" rx="11" ry="19" fill="#8ed55e"/><path fill="#b7dd69" d="M5 83Q93 45 220 59V83"/><path fill="#589d44" d="M45 83Q92 59 182 57Q107 62 80 83M112 83Q134 62 205 58Q166 63 147 83M168 83Q195 62 220 62V83"/></svg>
 </header><div id="alert"></div><main></main></div><nav></nav><dialog></dialog><div hidden id="veil">Đang xử lý…</div>
 <script>
+const MODE='demo'
 const heads={
 Dan:'STT|HỌ VÀ TÊN|NGÀY SINH|GIỚI TÍNH|SỐ DDCN|HỌ TÊN CHỦ HỘ|SỐ HSHK|HKTT|Tình trạng|Hội tham gia|Quan hệ|Ghi chú',
 Ho:'Mã HSHK|Chủ hộ|Tổ|Diện|Điện thoại|Ghi chú|Zalo',
@@ -138,7 +146,7 @@ function change_(d,a,r,user,t,uid){
  switch(a.op){
  case 'Nhập':{
  check(admin&&!id&&Array.isArray(a.data)&&a.data.length<=3000&&a.data.length)
- const hs=new Map(d.Ho.map(h=>[h[0],h[1]])),codes=new Set(d.Dan.map(p=>String(p[4])))
+ const hs=new Map(d.Ho.map(h=>[h[0],h[1]])),codes=new Set(d.Dan.map(p=>String(p[4]))),homes=[],people=[]
  let stt=next()
  for(const row of a.data){
  check(Array.isArray(row)&&row.length===8&&row.every(v=>typeof v==='string'&&v.length<150&&!/^\s*[=+@]/.test(v)),'Sai định dạng 8 cột')
@@ -146,19 +154,21 @@ function change_(d,a,r,user,t,uid){
  check(n&&k&&h&&!k.includes('|')&&/^\d{12}$/.test(c)&&!codes.has(c)&&(!hs.has(k)||hs.get(k)===h),'Kiểm tra ĐDCN, mã hộ hoặc tên chủ hộ ở STT '+st)
  const [dd,mm,yy]=b.split('/'),iso=yy+'-'+mm+'-'+dd
  check(/^\d{2}\/\d{2}\/\d{4}$/.test(b)&&new Date(iso).toISOString().startsWith(iso)&&iso<=day,'Ngày sinh sai ở STT '+st)
- if(!hs.has(k)){d.Ho.push([k,h,'','Thường','','','']);hs.set(k,h)}
- codes.add(c);d.Dan.push([stt++,n,b,/nữ/i.test(g)?'Nữ':/nam/i.test(g)?'Nam':'Khác',c,h,k,'Hòa An',states[0],'',n===h?'Chủ hộ':'',''])
+ if(!hs.has(k)){homes.push([k,h,'','Thường','','','']);hs.set(k,h)}
+ codes.add(c);people.push([stt++,n,b,/nữ/i.test(g)?'Nữ':/nam/i.test(g)?'Nam':'Khác',c,h,k,'Hòa An',states[0],'',n===h?'Chủ hộ':'',''])
  }
+ d.Ho.push(...homes);d.Dan.push(...people)
  x.push(String(a.data.length));break}
  case 'Gộp':{
  open();check(r!==1&&home(id)&&Array.isArray(a.items)&&a.items.length&&a.items.length<=100)
- const seen=new Set()
- for(const j of a.items){
- const m=d.Muc[j];check(m&&m[1]===id&&!seen.has(+j));seen.add(+j)
- const paid=d.Quy.filter(v=>v[2]===m[0]&&v[3]===id&&v[4]===m[2]).reduce((s,v)=>s+v[5],0)
+ const seen=new Set(),out=[]
+ for(const k of a.items){
+ const j=Number(k),m=/^\d+$/.test(String(k))&&d.Muc[j];check(m&&m[1]===id&&!seen.has(j));seen.add(j)
+ const paid=paid_(d,m)
  check(m[4]>paid,'Khoản đã đủ')
- d.Quy.push([uid+'-'+j,day,...m.slice(0,3),m[4]-paid,'Thu gộp '+uid,user,q])
+ out.push([uid+'-'+j,day,...m.slice(0,3),m[4]-paid,'Thu gộp '+uid,user,q])
  }
+ d.Quy.push(...out)
  break}
  case 'Ủng hộ':{
  open();check(r!==1&&home(id)&&x.length===2&&num(x[0])&&x[1])
@@ -173,7 +183,7 @@ function change_(d,a,r,user,t,uid){
  check(new Date(iso).toISOString().startsWith(iso)&&iso<=day,'Kiểm tra ngày sinh')
  const same=d.Dan.filter(v=>String(v[0])===id),p=same[0]
  check(!id||same.length===1,'STT '+id+' không có hoặc bị trùng. Sửa trong Google Sheets trước.')
- const code=admin?x[8]:p?p[4]:'',kept=p&&String(code)===String(p[4])
+ const code=admin&&a.keep!==true?x[8]:p?p[4]:'',kept=p&&String(code)===String(p[4])
  check(!code||(kept||/^\d{12}$/.test(code))&&!d.Dan.some(v=>v!==p&&String(v[4])===String(code)),'ĐDCN trùng hoặc sai độ dài')
  const row=[p?p[0]:next(),x[1],x[2],x[3],code,home(x[0])[1],x[0],'Hòa An',...x.slice(4,8)]
  if(p){a.before=p[6]+' · '+p[8];Object.assign(p,row)}else d.Dan.push(row)
@@ -194,7 +204,7 @@ function change_(d,a,r,user,t,uid){
  if(a.op==='Thu'){
  const m=d.Muc[Number(id)];check(m&&JSON.stringify(m)===a.ref,'Hãy tải lại')
  keys=m.slice(0,3)
- const paid=d.Quy.filter(v=>keys.every((k,i)=>v[i+2]===k)).reduce((s,v)=>s+v[5],0)
+ const paid=paid_(d,m)
  check(paid===a.paid&&-amount<=m[4]-paid,'Đã thu hoặc vượt số còn lại');amount=-amount
  }}
  d.Quy.push([uid,day,...keys,amount,x[1],user,q]);break}
@@ -214,53 +224,355 @@ function view_(d,r){
  if(r!==0){d.NhatKy=[];d.Dan=d.Dan.map(p=>p.map((v,i)=>i===4?'':v))}
  return d
 }
+function paid_(d,m){return d.Quy.filter(v=>v[2]===m[0]&&v[3]===m[1]&&v[4]===m[2]).reduce((s,v)=>s+v[5],0)}
+// Bản ghi mà một thao tác sửa vào, dạng chuỗi để so khi đồng bộ: khác nhau nghĩa là người khác đã sửa trước.
+// Thao tác chỉ thêm dòng mới (Ủng hộ, Chi, thêm hộ, thêm người…) trả về chuỗi rỗng: không có gì để so.
+function target_(d,a){
+ const id=a&&a.id,rows=t=>t.filter(v=>String(v[0])===String(id))
+ switch(a&&a.op){
+ case 'Hộ':return id?JSON.stringify(rows(d.Ho).map(h=>h.slice(0,7))):''
+ case 'Người':return id?JSON.stringify(rows(d.Dan).map(p=>p.filter((_,i)=>i!==4))):''
+ case 'Thu':{const m=/^\d+$/.test(String(id))&&d.Muc[Number(id)];return JSON.stringify(m?[m,paid_(d,m)]:null)}
+ case 'Gộp':return JSON.stringify((Array.isArray(a.items)?a.items:[]).map(j=>{const m=/^\d+$/.test(String(j))&&d.Muc[Number(j)];return m?[m,paid_(d,m)]:null}))
+ case 'Việc':return id?JSON.stringify(rows(d.Viec).map(v=>v.slice(0,6))):''
+ case 'Họp':return JSON.stringify(rows(d.Viec).map(v=>v[7]))
+ case 'Đảo phiếu':return JSON.stringify(rows(d.Quy))
+ default:return ''
+ }
+}
+const actions=['Hộ','Người','Hội','Đợt','Thu','Gộp','Ủng hộ','Chi','Đảo phiếu','Khóa','Việc','Họp','Nhập','Xuất','ĐDCN']
+const allowed_=[actions,['Người','Việc','Họp','Xuất'],['Thu','Gộp','Ủng hộ','Chi','Xuất']]
+const pinOps=['Đảo phiếu','Khóa','Nhập','Gộp','Chi','Đợt'],onlineOps=['Hội','Đợt','Chi','Đảo phiếu','Khóa','Nhập']
+// Áp lần lượt các thay đổi gửi lên (kể cả thay đổi ghi lúc mất mạng). Mỗi thay đổi: {a, base, age, uid}.
+// age: số giây từ lúc ghi trên máy đến lúc gửi (máy tự đo, nên không phụ thuộc đồng hồ máy sai giờ).
+// base khác bản ghi hiện tại → 'xung' (trả bản hiện tại để người dùng chọn), lỗi kiểm tra → 'loi', còn lại → 'ok'.
+function apply_(d,ops,r,rights,user,now,gen){
+ const used=u=>d.Viec.some(v=>v[0]===u)||d.Dot.some(v=>v[0]===u)||d.Quy.some(v=>String(v[0])===u||String(v[0]).startsWith(u+'-'))
+ const at=s=>new Date(Date.parse(now.replace(' ','T')+'Z')-s*1000).toISOString().replace('T',' ').slice(0,19)
+ return ops.map(o=>{
+ try{
+ check(o&&typeof o==='object'&&o.a&&typeof o.a==='object'&&typeof o.a.op==='string')
+ const a=o.a
+ check(rights.includes(a.op),'Không có quyền '+a.op)
+ const cur=target_(d,a)
+ if(cur!==String(o.base||''))return {s:'xung',cur}
+ const t=Number.isFinite(o.age)&&o.age>120&&o.age<30*86400?at(Math.round(o.age)):now
+ const uid=typeof o.uid==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(o.uid)&&!used(o.uid)?o.uid:gen()
+ change_(d,a,r,user,t,uid)
+ if(t!==now){const k=d.NhatKy[d.NhatKy.length-1];k[3]=String(k[3]).slice(0,330)+' · gửi lúc '+now}
+ return {s:'ok',uid}
+ }catch(e){return {s:'loi',e:String(e&&e.message||e).slice(0,200)}}
+ })
+}
 
-const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),money=n=>n.toLocaleString('vi-VN')+' đ',today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10),norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d'),demo=typeof sample_==='function'
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),money=n=>n.toLocaleString('vi-VN')+' đ',today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10),norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d'),demo=MODE==='demo'
 // Bản thử: vào thẳng giao diện chính, bỏ màn đăng nhập, PIN và tự khóa. Đổi VAO_THANG thành false để bật lại.
 const VAO_THANG=true,vaoThang=demo&&VAO_THANG
-let d,r=0,rev,url='',token='',page='Trang chủ',selected=0,homeIndex=0,full,rows=[],title='',pic='',busy=false
+let d,r=0,url='',token='',page='Trang chủ',selected=0,homeIndex=0,rows=[],title='',pic='',busy=false
 const icons={"Trang chủ": "<svg\n  class=\"lucide lucide-house\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" />\n  <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n</svg>", "Hộ dân": "<svg\n  class=\"lucide lucide-house-heart\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M8.62 13.8A2.25 2.25 0 1 1 12 10.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z\" />\n  <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n</svg>", "Nhân khẩu": "<svg\n  class=\"lucide lucide-users\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n  <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" />\n  <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n  <circle cx=\"9\" cy=\"7\" r=\"4\" />\n</svg>", "Hội đoàn": "<svg\n  class=\"lucide lucide-contact-round\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M16 2v2\" />\n  <path d=\"M17.915 21a6 6 0 1 0-12 0\" />\n  <path d=\"M8 2v2\" />\n  <circle cx=\"12\" cy=\"11\" r=\"4\" />\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />\n</svg>", "Họp & lịch": "<svg\n  class=\"lucide lucide-calendar-days\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M8 2v3\" />\n  <path d=\"M16 2v3\" />\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />\n  <path d=\"M3 9h18\" />\n  <path d=\"M8 13h.01\" />\n  <path d=\"M12 13h.01\" />\n  <path d=\"M16 13h.01\" />\n  <path d=\"M8 17h.01\" />\n  <path d=\"M12 17h.01\" />\n  <path d=\"M16 17h.01\" />\n</svg>", "Thu tiền": "<svg\n  class=\"lucide lucide-wallet\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" />\n  <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />\n</svg>", "Sổ quỹ": "<svg\n  class=\"lucide lucide-coins\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\" />\n  <path d=\"M15 6h1v4\" />\n  <path d=\"m6.134 14.768.866-.5 2 3.464\" />\n  <circle cx=\"16\" cy=\"8\" r=\"6\" />\n</svg>", "Báo cáo": "<svg\n  class=\"lucide lucide-chart-column\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M3 3v16a2 2 0 0 0 2 2h16\" />\n  <path d=\"M18 17V9\" />\n  <path d=\"M13 17V5\" />\n  <path d=\"M8 17v-3\" />\n</svg>", "Thêm": "<svg\n  class=\"lucide lucide-ellipsis\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"12\" r=\"1\" />\n  <circle cx=\"19\" cy=\"12\" r=\"1\" />\n  <circle cx=\"5\" cy=\"12\" r=\"1\" />\n</svg>", "next": "<svg\n  class=\"lucide lucide-chevron-right\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m9 18 6-6-6-6\" />\n</svg>", "Công việc": "<svg\n  class=\"lucide lucide-calendar-days\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M8 2v3\" />\n  <path d=\"M16 2v3\" />\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />\n  <path d=\"M3 9h18\" />\n  <path d=\"M8 13h.01\" />\n  <path d=\"M12 13h.01\" />\n  <path d=\"M16 13h.01\" />\n  <path d=\"M8 17h.01\" />\n  <path d=\"M12 17h.01\" />\n  <path d=\"M16 17h.01\" />\n</svg>", "Nhật ký": "<svg\n  class=\"lucide lucide-notebook-text\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M2 6h4\" />\n  <path d=\"M2 10h4\" />\n  <path d=\"M2 14h4\" />\n  <path d=\"M2 18h4\" />\n  <rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" />\n  <path d=\"M9.5 8h5\" />\n  <path d=\"M9.5 12H16\" />\n  <path d=\"M9.5 16H14\" />\n</svg>"};
 const B=(s,fn,on=false)=>'<button type="button" class="'+(on?'go':'')+'" onclick="'+esc(fn)+'">'+(icons[s]||'')+esc(s)+'</button>', options=(arr,v)=>arr.map(x=>'<option '+(x===v?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join(''),card=compactCard,hero=s=>'<section class="hero">'+s+'</section>',sum=(a,i)=>a.reduce((s,v)=>s+v[i],0)
 function msg(s){$('#alert').textContent=s}
 function fail(e){busy=false;$('#veil').hidden=true;msg(e.message||e);$('#screen').scrollTo(0,0)}
-const actions=['Hộ','Người','Hội','Đợt','Thu','Gộp','Ủng hộ','Chi','Đảo phiếu','Khóa','Việc','Họp','Nhập','Xuất','ĐDCN']
-const allowed_=[actions,['Người','Việc','Họp','Xuất'],['Thu','Gộp','Ủng hộ','Chi','Xuất']]
 let epoch=0,opened=false,last=0,ticket='',rights=[],config=null,secretDevice='',touch=false,calling=false
+
+// ===== Kết nối, bản lưu trên máy và đồng bộ =====
+// srv: bản sổ nhận từ máy chủ; queue: thay đổi chờ gửi; d = srv + các thay đổi chờ gửi.
+let needGoogle=false,srv=null,ver='',queue=[],online=false,vkey=null,heldPin='',flushing=false,savedAt='',me={email:''},demoNet=true,demoClash=false,netSeq=0
+const netWait=new Map(),keepLocal=()=>MODE==='app'
+const nowVN=()=>new Date(Date.now()+25200000).toISOString().replace('T',' ').slice(0,19),vnTime=t=>t?t.slice(11,16)+' '+t.slice(8,10)+'/'+t.slice(5,7)+'/'+t.slice(0,4):''
+const newId=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+const isNet=e=>!!(e&&(e.net||/NetworkError|Failed to fetch|HTTP 0|Load failed|network|timed? ?out|Mất kết nối/i.test(e.message||String(e))))
+const errText=e=>String(e&&e.message||e).replace(/^(Error|Exception): /,'').replace(/(THU_HOI|GOOGLE|MAY_LA): /,'')
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)},unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))
+function cfg(k,v){
+ const V=MODE==='app'&&window.Vault
+ if(v===undefined)return (V?Vault.get(k):localStorage.getItem(k))||''
+ if(v===null)V?Vault.del(k):localStorage.removeItem(k);else V?Vault.put(k,String(v)):localStorage.setItem(k,String(v))
+}
+window.HoaAnNetDone=(id,ok,text)=>{const w=netWait.get(String(id));if(!w)return;netWait.delete(String(id));ok?w.ok(text):w.no(Object.assign(Error('Mất kết nối: '+(text||'')),{net:true}))}
+function rpc(name,args){
+ if(demo)return demoRpc(name,args)
+ if(MODE==='web')return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args))
+ const url=cfg('haEndpoint'),body=JSON.stringify({f:name,a:args})
+ if(!validServer(url))return Promise.reject(Error('Chưa có đường dẫn sổ /exec.'))
+ const raw=window.HoaAnNet?new Promise((ok,no)=>{const id=String(++netSeq);netWait.set(id,{ok,no});HoaAnNet.post(id,url,body)})
+ :fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).then(x=>{if(!x.ok)throw Object.assign(Error('Mất kết nối (HTTP '+x.status+')'),{net:true});return x.text()},e=>{throw Object.assign(Error('Mất kết nối: '+e.message),{net:true})})
+ return raw.then(t=>{let v;try{v=JSON.parse(t)}catch(e){throw Error('Sổ trả về trang lạ. Kiểm tra đường dẫn /exec và quyền truy cập "Bất kỳ ai" khi triển khai.')}if(!v||!v.ok)throw Error(v&&v.e||'Lỗi không rõ');return v.v})
+}
+async function reconnect(){
+ if(demo){token='local';return}
+ check(heldPin,'Nhập PIN để kết nối lại')
+ const v=await rpc('resume',[cfg('haEmail'),cfg('ha4device'),heldPin]);token=v.token
+}
+async function authed(name,rest){
+ if(!token)await reconnect()
+ try{return await rpc(name,[token,...rest])}
+ catch(e){if(heldPin&&/Hết phiên|Sổ đã khóa|quyền đã đổi/.test(errText(e))){token='';await reconnect();return rpc(name,[token,...rest])}throw e}
+}
+function callA(name,rest,fn){
+ if(busy)return
+ const gen=epoch;busy=true;$('#veil').hidden=false
+ authed(name,rest).then(v=>{if(gen!==epoch)return;busy=false;$('#veil').hidden=true;fn(v)},e=>{if(gen===epoch)safeFail(e)})
+}
+async function pinKey(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:310000},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function newKey(pin){const salt=crypto.getRandomValues(new Uint8Array(16));return {salt,k:await pinKey(pin,salt)}}
+async function unseal(text,pin){
+ const o=JSON.parse(text),salt=unb64(o.salt),k=await pinKey(pin,salt)
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},k,unb64(o.ct))
+ return {k:{k,salt},o:JSON.parse(new TextDecoder().decode(pt))}
+}
+async function unpack(z){return JSON.parse(await new Response(new Blob([unb64(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+// Lưu bản sổ + thay đổi chờ gửi, mã hóa bằng khóa lấy từ PIN (app Android còn khóa thêm bằng khóa màn hình).
+function persist(){
+ if(demo){localStorage.setItem('ha4q',JSON.stringify(queue));return Promise.resolve()}
+ if(!keepLocal()||!vkey||!srv)return Promise.resolve()
+ const key=vkey,text=JSON.stringify({email:me.email,r,rights,url,ver,srv,queue,at:savedAt}),n=queue.length
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ return crypto.subtle.encrypt({name:'AES-GCM',iv},key.k,new TextEncoder().encode(text)).then(ct=>{cfg('haSo',JSON.stringify({v:1,salt:b64(key.salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}));cfg('haWait',String(n))}).catch(()=>{})
+}
+function localGate(){const f=JSON.parse(cfg('haFail')||'{}');check(!(f.until>Date.now()),'Nhập sai PIN nhiều lần. Thử lại sau '+Math.ceil((f.until-Date.now())/60000)+' phút.')}
+function localPinBad(){const f=JSON.parse(cfg('haFail')||'{}');f.n=(f.n||0)+1;if(f.n>=5){f.locks=(f.locks||0)+1;f.until=Date.now()+([5,15,60][f.locks-1]||1440)*60000;f.n=0}cfg('haFail',JSON.stringify(f))}
+function wipeLocal(){if(demo)return;['haSo','haWait','haEmail','haFail'].forEach(k=>cfg(k,null));queue=[];srv=null;ver=''}
+function wipe(why){wipeLocal();token='';freeze(false);msg(why+' Dữ liệu lưu trên máy này đã được xóa.')}
+function rebuild(){
+ if(!srv){d=null;return}
+ const x=structuredClone(srv)
+ for(const q of queue){if(q.s==='loi')continue;try{change_(x,structuredClone(q.a),r,me.email||roles[r],q.t,q.uid)}catch(e){}}
+ if(!demo)x.Dan.forEach(v=>v[4]='')
+ d=x
+}
+async function take(v){
+ r=v.r;rights=v.rights;if(v.email)me.email=v.email;if(v.url!==undefined)url=v.url||''
+ if(!v.same){srv=v.z?await unpack(v.z):v.data;ver=v.ver}
+ savedAt=nowVN().slice(0,16)
+}
+function setOnline(v){online=v;updatePill();if(page==='Đồng bộ'&&opened&&!dlg.open)syncView()}
+function updatePill(){
+ const el=$('#net');if(!el)return
+ el.hidden=!opened
+ const wait=queue.filter(q=>!q.s).length,bad=queue.filter(q=>q.s).length,on=demo?demoNet:online
+ el.className=bad?'bad':on?'':'off'
+ el.textContent=flushing?'Đang gửi…':bad?bad+' cần xem lại':!on?'Mất mạng'+(wait?' · '+wait+' chờ gửi':''):wait?wait+' chờ gửi':'Đã đồng bộ'
+}
+function handleSyncErr(e){
+ const raw=String(e&&e.message||e)
+ if(isNet(e))return setOnline(false)
+ if(/THU_HOI|MAY_LA/.test(raw))return wipe(errText(e))
+ setOnline(false)
+ if(/GOOGLE/.test(raw)){needGoogle=true;return msg(errText(e)+' Vào Thêm → Đăng nhập Google lại. Vẫn xem và ghi được trên máy.')}
+ if(/Hết phiên|Sổ đã khóa|quyền đã đổi/.test(raw)){token='';return}
+ if(/PIN/.test(raw)){heldPin='';token=''}
+ msg(errText(e))
+}
+async function refresh(){
+ if(!token)await reconnect()
+ await take(await authed('api',[ver]))
+ setOnline(true);rebuild();await persist();redraw()
+ await flush()
+}
+function redraw(){if(opened&&d&&!dlg.open)go(page)}
+async function reload(quiet=false){
+ if(!opened)return
+ if(demo)ver=''
+ busy=true;$('#veil').hidden=false
+ try{await refresh();if(!quiet)msg('Đã tải lại sổ.')}catch(e){handleSyncErr(e);if(isNet(e))msg('Chưa có mạng. Đang dùng bản lưu trên máy'+(savedAt?' lúc '+vnTime(savedAt):'')+'.')}
+ finally{busy=false;$('#veil').hidden=true}
+}
+async function tryOnline(){if(!opened||online||flushing||busy)return;try{await refresh()}catch(e){handleSyncErr(e)}}
+function batches(list){const out=[];let cur=[],size=0;for(const q of list){const n=q.a.photo?q.a.photo.length:400;if(cur.length&&(size+n>2500000||cur.length>=50)){out.push(cur);cur=[];size=0}cur.push(q);size+=n}if(cur.length)out.push(cur);return out}
+async function flush(){
+ if(flushing||!opened)return
+ const todo=queue.filter(q=>!q.s)
+ if(!todo.length||(!online&&!demo))return updatePill()
+ flushing=true;updatePill()
+ try{
+ for(const part of batches(todo)){
+ const v=await authed('push',[part.map(q=>({a:q.a,base:q.base,age:Math.max(0,Math.round((Date.now()-(q.ts||Date.now()))/1000)),uid:q.uid})),heldPin])
+ part.forEach((q,i)=>{const x=v.res[i]||{s:'loi',e:'Không có kết quả'};if(x.s==='ok')q.s='xong';else if(x.s==='xung'){q.s='xung';q.cur=x.cur}else{q.s='loi';q.e=x.e}})
+ queue=queue.filter(q=>q.s!=='xong')
+ await take(v);rebuild();await persist()
+ }
+ setOnline(true)
+ }catch(e){handleSyncErr(e)}
+ finally{flushing=false;rebuild();updatePill();redraw()}
+ const bad=queue.filter(q=>q.s).length
+ if(bad)msg(bad+' thay đổi chưa ghi được vào sổ. Bấm nút trạng thái ở đầu trang để xem.')
+}
+function describe(a){
+ const x=a.x||[]
+ switch(a.op){
+ case 'Người':return (a.id?'Sửa':'Thêm')+' nhân khẩu '+x[1]
+ case 'Hộ':return (a.id?'Sửa':'Thêm')+' hộ '+x[0]+' · '+x[1]
+ case 'Thu':{const m=d&&d.Muc[+a.id];return 'Thu '+money(+x[0])+(m?' · '+m[3]:'')}
+ case 'Gộp':return 'Thu gộp '+(a.items||[]).length+' khoản · hộ '+a.id
+ case 'Ủng hộ':return 'Ủng hộ '+money(+x[0])+' · hộ '+a.id
+ case 'Chi':return 'Chi '+money(+x[0])+' · '+x[1]
+ case 'Việc':return (a.id?'Sửa ':'Thêm ')+String(x[0]).toLowerCase()+': '+x[1]
+ case 'Họp':return 'Điểm danh '+x.length+' hộ'
+ default:return a.op+(x[0]?' · '+x[0]:'')
+ }
+}
+function sides(q){
+ const a=q.a,x=a.x||[],j=(...v)=>v.filter(t=>t!==''&&t!=null).map(esc).join(' · ')
+ let cur=null;try{cur=JSON.parse(q.cur)}catch(e){}
+ switch(a.op){
+ case 'Người':{const p=cur&&cur[0];return [p?j(p[1],p[2],p[7],p[9],p[10]):'Không còn trên sổ',j(x[1],x[2],x[4],x[6],x[7])]}
+ case 'Hộ':{const h=cur&&cur[0];return [h?j(h[1],h[2],h[3],h[4],h[5],h[6]):'Không còn trên sổ',j(x[1],x[2],x[3],x[4],x[5],x[6])]}
+ case 'Thu':{const [m,p]=cur||[];return [m?'Đã thu '+money(p)+' / '+money(m[4]):'Khoản không còn trên sổ','Bạn thu '+money(+x[0])]}
+ case 'Gộp':return [(cur||[]).filter(Boolean).map(([m,p])=>esc(m[3])+': đã thu '+money(p)+' / '+money(m[4])).join('<br>'),'Bạn thu đủ các khoản này']
+ case 'Việc':{const v=cur&&cur[0];return [v?j(v[1],v[2],v[3],v[4],v[5]):'Không còn trên sổ',j(x[0],x[1],x[2],x[3],x[4])]}
+ case 'Họp':return [(cur&&cur[0]?String(cur[0]).split('|').filter(Boolean).length:0)+' hộ có mặt',x.length+' hộ có mặt']
+ default:return [esc(q.cur),'']
+ }
+}
+function syncView(){
+ const wait=queue.filter(q=>!q.s),bad=queue.filter(q=>q.s),on=demo?demoNet:online
+ main.innerHTML='<h2>Đồng bộ với sổ</h2>'+hero(on?'Đang có mạng'+(savedAt?' · cập nhật lúc '+esc(vnTime(savedAt)):''):'Đang mất mạng · vẫn xem và ghi được trên máy, sẽ gửi khi có sóng'+(savedAt?'<br><small>Bản lưu lúc '+esc(vnTime(savedAt))+'</small>':''))+
+ (demo?card('<b>Bản thử</b><p>Giả lập mất mạng để xem app ghi trên máy rồi gửi sau.</p><label><input type="checkbox" '+(demoNet?'':'checked')+' onchange="demoNet=!this.checked;setOnline(demoNet);if(demoNet)flush().then(syncView)"> Giả lập mất mạng</label><label><input type="checkbox" '+(demoClash?'checked':'')+' onchange="demoClash=this.checked"> Khi có mạng lại, giả lập phó thôn cũng vừa sửa đúng chỗ đó</label>'):'')+
+ sectionLine('Chờ gửi ('+wait.length+')',(wait.length&&on?B('Gửi ngay','flush().then(syncView)',true):'')+(!on&&!demo?B('Kết nối lại','manualReconnect()'):''))+
+ (wait.map(q=>card('<b>'+esc(q.n)+'</b><br><small>Ghi lúc '+esc(vnTime(q.t))+'</small>')).join('')||'<p>Không có thay đổi nào chờ gửi.</p>')+
+ (bad.length?sectionLine('Cần xem lại ('+bad.length+')','')+bad.map(q=>{
+ const i=queue.indexOf(q)
+ if(q.s==='xung'){const [a,b]=sides(q);return '<article class="clash"><b>'+esc(q.n)+'</b><p>Người khác đã sửa chỗ này trước khi thay đổi của bạn được gửi.</p><div class="diff"><div><small>Trên sổ</small><br>'+a+'</div><div><small>Của bạn</small><br>'+b+'</div></div><div class="actionset">'+B('Giữ bản của tôi','keepMine('+i+')',true)+B('Lấy bản trên sổ','dropOp('+i+')')+'</div></article>'}
+ return '<article class="clash"><b>'+esc(q.n)+'</b><p>Không ghi được: '+esc(q.e)+'</p><div class="actionset">'+B('Bỏ thay đổi này','dropOp('+i+')')+'</div></article>'
+ }).join(''):'')
+}
+function keepMine(i){
+ const q=queue[i];if(!q||q.s!=='xung')return
+ q.base=q.cur
+ if(q.a.op==='Thu'){try{const [m,p]=JSON.parse(q.cur);q.a.ref=JSON.stringify(m);q.a.paid=p}catch(e){}}
+ delete q.s;delete q.cur;rebuild();persist();flush().then(()=>{if(page==='Đồng bộ')syncView()})
+}
+function dropOp(i){queue.splice(i,1);rebuild();persist();updatePill();syncView()}
+function manualReconnect(){if(heldPin)return tryOnline().then(()=>{if(page==='Đồng bộ')syncView()});confirmPin(p=>{heldPin=p;tryOnline().then(()=>{if(page==='Đồng bộ')syncView()})})}
+// Ghi một thay đổi: thử trên máy, đưa vào hàng chờ, rồi gửi ngay nếu có mạng.
+async function record(a){
+ if(a.op==='Việc'){month=a.x[2].slice(0,7);dayFilter='';kind=a.x[0]}
+ try{
+ const t=nowVN(),test=structuredClone(d);change_(test,structuredClone(a),r,me.email||roles[r],t,'thu-tren-may')
+ const q={a:structuredClone(a),base:target_(d,a),t,ts:Date.now(),uid:newId(),n:describe(a)}
+ const prev=a.op==='Người'&&a.id&&queue.find(z=>z.made==='N'+a.id&&!z.s)
+ if(prev){prev.a.x=q.a.x;prev.a.keep=q.a.keep;prev.n=describe(prev.a)}
+ else{if(a.op==='Người'&&!a.id)q.made='N'+test.Dan[test.Dan.length-1][0];queue.push(q)}
+ dlg.close();rebuild();await persist();go(page)
+ const on=demo?demoNet:online
+ msg(on?'Đang ghi vào sổ…':'Đã ghi trên máy. Sẽ gửi vào sổ khi có mạng.')
+ if(on){await flush();if(!queue.includes(q)&&!prev)msg('Đã lưu vào sổ.')}
+ }catch(e){const w=$('#warn');if(dlg.open&&w)w.textContent=errText(e);else fail(e)}
+}
+// Bản thử: "máy chủ" là dữ liệu giả trong trình duyệt, dùng đúng logic ghi của sổ thật.
+function interfere(x,a){
+ const id=String(a.id||''),row=t=>t.find(v=>String(v[0])===id)
+ if(a.op==='Người'&&row(x.Dan))row(x.Dan)[11]='Phó thôn vừa sửa ghi chú'
+ else if(a.op==='Hộ'&&row(x.Ho))row(x.Ho)[5]='Phó thôn vừa sửa ghi chú'
+ else if(a.op==='Thu'||a.op==='Gộp'){const m=x.Muc[a.op==='Thu'?+id:+(a.items||[])[0]];if(m){const left=m[4]-paid_(x,m);if(left>0)x.Quy.push(['GL-'+Date.now(),today(),...m.slice(0,3),left,'Thủ quỹ thu (giả lập)','Thủ quỹ',period(today())])}}
+ else if(a.op==='Việc'&&row(x.Viec))row(x.Viec)[2]+=' (phó thôn sửa)'
+ else if(a.op==='Họp'&&row(x.Viec))row(x.Viec)[7]=x.Ho[0][0]
+}
+function demoRpc(name,args){
+ return new Promise((ok,no)=>setTimeout(()=>{try{
+ if(!demoNet)throw Object.assign(Error('Mất kết nối (giả lập)'),{net:true})
+ const u=accounts().users.find(x=>x.r===r)
+ if(u&&!u.on){r=0;msg('Vai trò này đã bị khóa trong bản thử.')}
+ const rights=r===0?allowed_[0]:u?.rights||allowed_[r],full=JSON.parse(localStorage.getItem('ha4')||'null')||sample_()
+ let res
+ if(name==='push'){
+ if(demoClash){demoClash=false;interfere(full,args[1][0].a)}
+ res=apply_(full,structuredClone(args[1]),r,rights,roles[r]+' (thử)',nowVN(),newId);localStorage.setItem('ha4',JSON.stringify(full))
+ }else check(name==='api','Bản thử không có chức năng này')
+ const v='thu'+full.NhatKy.length+'.'+r
+ ok({r,rights,email:roles[r],url:'',ver:v,same:name==='api'&&args[1]===v,data:view_(full,r),res})
+ }catch(e){no(e)}},demoNet?120:40))
+}
+function startDemo(){token='local';opened=true;last=Date.now();queue=JSON.parse(localStorage.ha4q||'[]');ver='';reload(true)}
+// Mở sổ bằng PIN: đọc bản lưu trên máy (nếu có) rồi kết nối sổ. Mất mạng thì vẫn xem bản lưu.
+async function openBook(pin,create){
+ const gen=epoch,saved=keepLocal()&&!create?cfg('haSo'):''
+ let local=null,localBad=false
+ if(saved){
+ localGate()
+ try{local=await unseal(saved,pin);cfg('haFail','{}')}catch(e){if(e&&e.name==='OperationError')localBad=true;else{cfg('haSo',null);cfg('haWait',null)}}
+ }
+ if(gen!==epoch)return
+ if(local){
+ const o=local.o;vkey=local.k;heldPin=pin;srv=o.srv;ver=o.ver||'';queue=o.queue||[];rights=o.rights||[];r=o.r||0;url=o.url||'';me.email=o.email||'';savedAt=o.at||''
+ opened=true;last=Date.now();online=false;rebuild();go('Trang chủ')
+ }
+ try{
+ if(token)token=await rpc('unlock',[token,pin,create])
+ else token=(await rpc('resume',[cfg('haEmail'),cfg('ha4device'),pin])).token
+ }catch(e){
+ if(gen!==epoch)return
+ if(localBad)localPinBad()
+ if(isNet(e)&&local){setOnline(false);return msg('Chưa có mạng. Đang xem bản lưu trên máy'+(savedAt?' lúc '+vnTime(savedAt):'')+'.')}
+ if(isNet(e))throw Error(localBad?'PIN không đúng':'Không kết nối được sổ'+(keepLocal()?' và máy chưa có bản lưu':'')+'. Kiểm tra mạng rồi thử lại.')
+ if(local&&/GOOGLE/.test(String(e.message))){setOnline(false);return handleSyncErr(e)}
+ throw e
+ }
+ if(gen!==epoch)return
+ heldPin=pin;cfg('haFail','{}')
+ if(keepLocal()&&!vkey){
+ const old=cfg('haSo')
+ if(old&&+cfg('haWait')>0)await recoverOld(old)
+ vkey=await newKey(pin)
+ }
+ opened=true;last=Date.now();online=true
+ if(!local)page='Trang chủ'
+ try{await refresh()}catch(e){handleSyncErr(e);if(!d)throw e}
+}
+function recoverOld(saved){
+ return new Promise(done=>{
+ dlg.innerHTML='<form><h2>Còn thay đổi chưa gửi</h2><p>Máy này còn '+esc(cfg('haWait'))+' thay đổi chưa gửi, được khóa bằng PIN cũ. Nhập PIN cũ để gửi tiếp, hoặc bỏ chúng.</p>'+pinField('old')+'<p id="warn"></p><div class="formbar"><button class="go">Gửi tiếp</button>'+B('Bỏ các thay đổi','dlg.close()')+'</div></form>'
+ dlg.onclose=()=>{dlg.onclose=null;done()}
+ dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const o=await unseal(saved,$('#old').value);queue=(o.o.queue||[]).map(q=>{delete q.s;return q});dlg.close()}catch(x){$('#warn').textContent='PIN cũ không đúng'}}
+ dlg.showModal()
+ })
+}
+window.addEventListener('online',()=>{if(opened&&!online&&!demo)tryOnline()})
+setInterval(()=>{if(opened&&!demo&&!online&&heldPin)tryOnline()},30000)
 function safeFail(e){
- busy=false;$('#veil').hidden=true;const s=e.message||String(e)
- if(/Hết phiên|quyền đã đổi/.test(s)){token='';freeze(false)}
- else if(/Sổ đã khóa/.test(s))freeze(false)
+ busy=false;$('#veil').hidden=true;const raw=String(e&&e.message||e),s=errText(e)
+ if(/THU_HOI|MAY_LA/.test(raw))return wipe(s)
+ if(isNet(e))return msg('Không kết nối được sổ. Kiểm tra mạng rồi thử lại.')
+ if(/Hết phiên|quyền đã đổi|Sổ đã khóa/.test(s)){token='';if(!opened)return freeze(false)}
  msg(s+(/của chủ sổ đang chờ duyệt/.test(s)?' Chủ sổ: mở trình soạn thảo Apps Script, chạy hàm duyetMayChuSo, rồi đăng nhập lại.':''))
 }
 function call(name,args,fn){
  if(busy)return
  const gen=epoch;busy=true;$('#veil').hidden=false
- google.script.run.withFailureHandler(e=>{if(gen===epoch)safeFail(e)}).withSuccessHandler(v=>{if(gen!==epoch)return;busy=false;$('#veil').hidden=true;fn(v)})[name](...args)
+ rpc(name,args).then(v=>{if(gen!==epoch)return;busy=false;$('#veil').hidden=true;fn(v)},e=>{if(gen===epoch)safeFail(e)})
 }
 function entry(){
- main.innerHTML=card('<h2>Đăng nhập bằng Google</h2><p>Tài khoản và trình duyệt phải được trưởng thôn duyệt.</p><label>Tên thiết bị<input id="machine" maxlength="40" placeholder="Ví dụ Samsung của tôi"></label>'+B('Tiếp tục với Google','startGoogle()',true)+'<section id="oauth"></section>')
+ $('nav').innerHTML='';$('#tools').innerHTML='';updatePill()
+ main.innerHTML=card('<h2>Đăng nhập bằng Google</h2><p>Tài khoản và máy phải được trưởng thôn duyệt. Sau lần đầu, mỗi lần mở sổ chỉ cần PIN (đăng nhập Google lại sau 30 ngày).</p><label>Tên thiết bị<input id="machine" maxlength="40" placeholder="Ví dụ Samsung của tôi"></label>'+B('Tiếp tục với Google','startGoogle()',true)+'<section id="oauth"></section>'+(cfg('haEmail')&&cfg('ha4device')?B('Quay lại mở bằng PIN','token="";pinPage(false)'):'')+(MODE==='app'?B('Đổi đường dẫn sổ','connect()'):''))
 }
 function startGoogle(){
  const label=$('#machine').value.trim()
  if(!label)return msg('Đặt tên để nhận biết máy khi xét duyệt.')
  try{
- secretDevice=localStorage.ha4device||Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
- localStorage.ha4device=secretDevice
+ secretDevice=cfg('ha4device')||Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
+ cfg('ha4device',secretDevice)
  }catch(e){return msg('Hãy cho phép lưu dữ liệu trang web trên trình duyệt này.')}
  call('begin',[secretDevice,label],v=>{
  ticket=v.ticket;$('#oauth').innerHTML='<p><a class="go" target="_blank" rel="noopener" href="'+esc(v.url)+'">Mở Google để đăng nhập ↗</a></p><label>Dán mã từ tab Google vừa mở<input id="code" autocomplete="off"></label>'+B('Xác nhận mã','completeLogin()',true)
  })
 }
-function completeLogin(){call('finish',[ticket,$('#code').value.trim(),secretDevice],v=>{token=v.token;pinPage(v.setup)})}
+function completeLogin(){call('finish',[ticket,$('#code').value.trim(),secretDevice],v=>{
+ if(cfg('haEmail')&&cfg('haEmail')!==v.email){if(+cfg('haWait')>0&&!confirm('Máy còn thay đổi chưa gửi của tài khoản '+cfg('haEmail')+'. Đăng nhập tài khoản khác sẽ xóa chúng. Tiếp tục?'))return;wipeLocal()}
+ token=v.token;needGoogle=false;cfg('haEmail',v.email);pinPage(v.setup)})}
 function pinField(id='pin'){return '<input id="'+id+'" type="password" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="off" placeholder="PIN 6 số">'}
 function pinPage(create=false){
- msg('');main.innerHTML=card('<h2>'+(create?'Đặt mã PIN mới':'Sổ đã khóa')+'</h2><p>'+(demo?'Bản thử · Chỉ dùng dữ liệu giả. '+(create?'Chọn mã thử riêng.':''):'Tự khóa sau 2 phút hoặc khi ẩn trang.')+'</p><form id="unlock">'+pinField()+(create?'<label>Nhập lại'+pinField('repeat')+'</label>':'')+'<button class="go">'+(create?'Lưu PIN và mở sổ':'Mở sổ')+'</button></form>'+(demo?B('Về trang đăng nhập','welcome()')+B('Xóa dữ liệu thử và đặt lại PIN','resetLocal()'):B('Đổi tài khoản','logout()')))
+ msg('');updatePill()
+ main.innerHTML=card('<h2>'+(create?'Đặt mã PIN mới':'Mở sổ')+'</h2><p>'+(demo?'Bản thử · Chỉ dùng dữ liệu giả. '+(create?'Chọn mã thử riêng.':''):(cfg('haEmail')?esc(cfg('haEmail'))+'<br>':'')+'Tự khóa sau 2 phút không dùng hoặc khi ẩn app.')+'</p><form id="unlock">'+pinField()+(create?'<label>Nhập lại'+pinField('repeat')+'</label>':'')+'<button class="go">'+(create?'Lưu PIN và mở sổ':'Mở sổ')+'</button></form>'+(demo?B('Về trang đăng nhập','welcome()')+B('Xóa dữ liệu thử và đặt lại PIN','resetLocal()'):(token?'':B('Đăng nhập Google lại','entry()'))+B('Thoát khỏi máy này','logout()')))
  $('#unlock').onsubmit=async e=>{
  e.preventDefault();const pin=$('#pin').value
  if(create&&pin!==$('#repeat').value)return msg('Hai lần nhập chưa khớp.')
- $('#pin').value='';const gen=epoch
- function ready(t){if(gen!==epoch||document.hidden)return;token=t;opened=true;last=Date.now();sync()}
- if(demo){try{await localPin(pin,create);ready('local')}catch(e){msg(e.message)}}else call('unlock',[token,pin,create],ready)
+ $('#pin').value=''
+ if(demo){try{await localPin(pin,create);startDemo()}catch(e){msg(e.message)};return}
+ if(busy)return
+ busy=true;$('#veil').hidden=false
+ try{await openBook(pin,create);busy=false;$('#veil').hidden=true}
+ catch(e){busy=false;$('#veil').hidden=true;if(!opened){vkey=null;heldPin=''};safeFail(e)}
  }
 }
 async function localPin(pin,create=false){
@@ -276,27 +588,35 @@ async function localPin(pin,create=false){
  if(p.bad>=5){p.until=Date.now()+300000;p.bad=0;freeze()}
  localStorage.ha4pin=JSON.stringify(p);check(ok,'PIN không đúng')
 }
-function resetLocal(){if(confirm('Xóa toàn bộ thay đổi và mã PIN thử trên máy này?')){localStorage.removeItem('ha4pin');localStorage.removeItem('ha4users');localStorage.removeItem('ha4');location.reload()}}
+function resetLocal(){if(confirm('Xóa toàn bộ thay đổi và mã PIN thử trên máy này?')){['ha4pin','ha4users','ha4','ha4q'].forEach(k=>localStorage.removeItem(k));location.reload()}}
 function freeze(send=true){
+ if(opened)persist()
  epoch++;busy=opened=touch=false;dlg.close();dlg.innerHTML='';$('#veil').hidden=true
- d=full=config=drawRows=statusMap=null;rows=[];pic=url='';page='Trang chủ';selected=tab=homeIndex=0
- $('nav').innerHTML=$('#tools').innerHTML='';$('#role').textContent='Sổ quản lý thôn';msg('')
- if(!demo&&token&&send)google.script.run.withFailureHandler(()=>{}).lock(token)
- if(demo||token)pinPage(demo&&!localStorage.ha4pin);else entry()
+ const keep=MODE==='web'?queue:[]
+ d=config=drawRows=statusMap=null;rows=[];pic=url='';page='Trang chủ';selected=tab=homeIndex=0
+ srv=null;ver='';queue=keep;vkey=null;heldPin='';online=false;flushing=false
+ $('nav').innerHTML=$('#tools').innerHTML='';$('#role').textContent='Sổ quản lý thôn';msg('');updatePill()
+ if(!demo&&token&&send){rpc('leave',[token]).catch(()=>{});token=''}
+ if(demo)pinPage(!localStorage.ha4pin);else if(MODE==='app'&&!validServer(cfg('haEndpoint')))connect();else if(cfg('haEmail')&&(token||cfg('ha4device')))pinPage(false);else entry()
 }
-function logout(){if(!demo&&token)google.script.run.leave(token);token='';freeze(false);if(demo)welcome()}
+function logout(){
+ const n=Math.max(queue.filter(q=>q.s!=='loi').length,+cfg('haWait')||0)
+ if(!demo&&n&&!confirm('Còn '+n+' thay đổi chưa gửi vào sổ. Thoát khỏi máy này sẽ xóa chúng. Vẫn thoát?'))return
+ if(!demo&&token)rpc('leave',[token]).catch(()=>{})
+ token='';wipeLocal();freeze(false);if(demo)welcome()
+}
 function hide(){if(vaoThang)return;if(opened)freeze();else if(!demo&&busy){token='';freeze(false)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()})
 window.addEventListener('pagehide',hide)
 for(const name of ['pointerdown','keydown','touchstart','wheel'])document.addEventListener(name,e=>{if(opened&&!vaoThang&&e.isTrusted){if(Date.now()-last>=120000){e.preventDefault();freeze()}else{touch=true;last=Date.now()}}},{capture:true})
 setInterval(()=>{if(opened&&!vaoThang&&Date.now()-last>=120000)freeze()},1000)
-setInterval(()=>{if(opened&&!demo&&!calling&&!busy){const gen=epoch;calling=true;google.script.run.withSuccessHandler(()=>calling=false).withFailureHandler(e=>{calling=false;if(gen===epoch){freeze(false);msg('Cần xác nhận lại quyền truy cập.')}}).pulse(token,touch);touch=false}},20000)
+setInterval(()=>{if(opened&&!demo&&token&&online&&!calling&&!busy){const gen=epoch;calling=true;rpc('pulse',[token,touch]).then(()=>calling=false,e=>{calling=false;if(gen===epoch){if(isNet(e))setOnline(false);else token=''}});touch=false}},20000)
 function confirmPin(fn){
  if(vaoThang)return fn('')
  const gen=epoch
- dlg.close();dlg.innerHTML='<form><h2>Xác nhận bằng PIN</h2>'+pinField()+'<button class="go">Xác nhận</button> '+B('Hủy','dlg.close()')+'</form>'
+ dlg.close();dlg.innerHTML='<form><h2>Xác nhận bằng PIN</h2>'+pinField()+'<div class="formbar"><button class="go">Xác nhận</button>'+B('Hủy','dlg.close()')+'</div></form>'
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=$('#pin').value;$('#pin').value='';dlg.close()
- try{if(demo)await localPin(v);if(gen===epoch&&opened)fn(v)}catch(e){msg(e.message)}}
+ try{if(demo)await localPin(v);else if(heldPin&&v!==heldPin){localPinBad();throw Error('PIN không đúng')}if(gen===epoch&&(opened||!demo))fn(v)}catch(e){msg(e.message)}}
  dlg.showModal()
 }
 icons['Quản lý tài khoản']='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2q0-5 7-5h2M18 10l4 2v4q0 3-4 5-4-2-4-5v-4z"/></svg>'
@@ -334,58 +654,48 @@ function demoAdmin(a,render){
 }
 function admin(a=null){
  if(!opened||r!==0)return
- confirmPin(pin=>demoAdmin(a,v=>{
+ if(!demo&&!online)return msg('Cần có mạng để quản lý tài khoản.')
+ const show=v=>{
  config=v
- main.innerHTML=B('‹ Quay lại','go("Thêm")')+'<h2>Quản lý tài khoản</h2><p>Bản thử trên máy · Không gửi email hay cấp quyền Google thật.</p>'+(v.users.length<3?B('Thêm tài khoản','account(-1)',true):'<small>Đã đủ 3 tài khoản mẫu</small>')+v.users.map((u,i)=>card('<b>'+esc(u.email)+'</b><p>'+roles[u.r]+(u.on?'':' · Đã khóa')+'</p>'+(u.r?B('Chỉnh quyền','account('+i+')')+(u.on?'':B('Xóa tài khoản','removeAccount('+i+')')):''))).join('')+'<h2>Thiết bị</h2>'+v.devices.map((b,i)=>card('<b>'+esc(b.label)+'</b><p>'+esc(b.email)+' · '+esc(b.id.slice(0,8))+'</p>'+({ok:'Đã duyệt',blocked:'Đã khóa',pending:'Chờ duyệt'})[b.status]+'<br>'+(b.id===v.current?'Máy hiện tại':B(b.status==='ok'?'Thu hồi':'Duyệt','device('+i+')')+(b.status==='ok'?B('Đăng xuất','device('+i+',1)'):B('Xóa máy','device('+i+',2)'))))).join('')+'<h2>Lịch sử bảo mật</h2>'+v.log.map(x=>card(esc(x.join(' · ')))).join('')
+ main.innerHTML=B('‹ Quay lại','go("Thêm")')+'<h2>Quản lý tài khoản</h2>'+(demo?'<p>Bản thử trên máy · Không gửi email hay cấp quyền Google thật.</p>':'')+(v.users.length<3?B('Thêm tài khoản','account(-1)',true):'<small>Đã đủ 3 tài khoản</small>')+v.users.map((u,i)=>card('<b>'+esc(u.email)+'</b><p>'+roles[u.r]+(u.on?'':' · Đã khóa')+'</p>'+(u.r?B('Chỉnh quyền','account('+i+')')+(u.on?'':B('Xóa tài khoản','removeAccount('+i+')')):''))).join('')+'<h2>Thiết bị</h2>'+v.devices.map((b,i)=>card('<b>'+esc(b.label)+'</b><p>'+esc(b.email)+' · '+esc(b.id.slice(0,8))+'</p>'+({ok:'Đã duyệt',blocked:'Đã khóa',pending:'Chờ duyệt'})[b.status]+'<br>'+(b.id===v.current?'Máy hiện tại':B(b.status==='ok'?'Thu hồi':'Duyệt','device('+i+')')+(b.status==='ok'?B('Đăng xuất','device('+i+',1)'):B('Xóa máy','device('+i+',2)'))))).join('')+'<h2>Lịch sử bảo mật</h2>'+v.log.map(x=>card(esc(x.join(' · ')))).join('')
  $('#screen').scrollTo(0,0)
- }))
+ }
+ confirmPin(pin=>demo?demoAdmin(a,show):callA('manage',[pin,a],show))
 }
 function device(i,mode=0){const b=config.devices[i];if(mode===2&&!confirm('Xóa máy '+b.label+' khỏi danh sách?'))return;admin({device:b.id,status:mode===1?'logout':mode===2?'delete':b.status==='ok'?'blocked':'ok'})}
 function removeAccount(i){const u=config.users[i];if(confirm('Xóa hẳn tài khoản '+u.email+' và các máy của tài khoản này?'))admin({email:u.email,remove:true})}
 function account(i){
  const u=config.users[i]||{email:'',r:1,on:true,rights:allowed_[1]}
- dlg.innerHTML='<form><h2>Phân quyền</h2><input type="email" id="mail" required placeholder="Email Google" value="'+esc(u.email)+'" '+(i>=0?'readonly':'')+'><select id="rank">'+options(roles.slice(1),roles[u.r])+'</select><p>Quyền thao tác trong phạm vi vai trò</p><div id="rights"></div><label><input id="enabled" type="checkbox" '+(u.on?'checked':'')+'> Cho phép đăng nhập</label><label><input id="reset" type="checkbox"> Đặt lại PIN lần đăng nhập tới</label><button class="go">Lưu</button> '+B('Hủy','dlg.close()')+'</form>'
+ dlg.innerHTML='<form><h2>Phân quyền</h2><input type="email" id="mail" required placeholder="Email Google" value="'+esc(u.email)+'" '+(i>=0?'readonly':'')+'><select id="rank">'+options(roles.slice(1),roles[u.r])+'</select><p>Quyền thao tác trong phạm vi vai trò</p><div id="rights"></div><label><input id="enabled" type="checkbox" '+(u.on?'checked':'')+'> Cho phép đăng nhập</label><label><input id="reset" type="checkbox"> Đặt lại PIN lần đăng nhập tới</label><div class="formbar"><button class="go">Lưu</button>'+B('Hủy','dlg.close()')+'</div></form>'
  const render=()=>{const rank=$('#rank').selectedIndex+1;$('#rights').innerHTML=checks(allowed_[rank],(rank===u.r?u.rights:allowed_[rank]).join('|'))}
- $('#reset').parentElement.hidden=true;if(i<0)$('#rank').selectedIndex=1;$('#rank').onchange=render;render()
+ if(demo)$('#reset').parentElement.hidden=true;if(i<0)$('#rank').selectedIndex=1;$('#rank').onchange=render;render()
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(i<0&&config.users.some(u=>u.email===$('#mail').value.trim().toLowerCase()))return alert('Email đã có trong danh sách');admin({email:$('#mail').value,r:$('#rank').selectedIndex+1,on:$('#enabled').checked,reset:$('#reset').checked,rights:Array.from(dlg.querySelectorAll('#rights input:checked'),x=>x.value)})}
  dlg.showModal()
 }
-function sync(a=null){
+function sync(a=null,pin=''){
  if(!opened)return
- if(a&&!rights.includes(a.op)){dlg.close();return msg('Bạn chưa được cấp quyền này.')}
- if(a&&['Đảo phiếu','Khóa','Nhập','Gộp','Chi','Đợt'].includes(a.op))return confirmPin(pin=>save(a,pin))
- save(a,'')
+ if(!a)return reload()
+ if(!rights.includes(a.op)){dlg.close();return msg('Bạn chưa được cấp quyền này.')}
+ if(onlineOps.includes(a.op)&&!(demo?demoNet:online)){const w=$('#warn');if(dlg.open&&w)w.textContent='Việc này cần có mạng. Hãy làm lại khi có sóng.';else msg('Việc này cần có mạng.');return}
+ if(pinOps.includes(a.op)&&!pin&&!vaoThang)return confirmPin(p=>sync(a,p||' '))
+ record(a)
 }
-function permit(op,id,fn){if(!rights.includes(op))return msg('Bạn chưa được cấp quyền này.');confirmPin(pin=>demo?fn(true):call('authorize',[token,pin,op,id],fn))}
-function openPerson(i,j){if(r===0&&i>=0)permit('ĐDCN',d.Dan[i][0],v=>editPerson(i,j,demo?d.Dan[i][4]:v));else editPerson(i,j)}
+function permit(op,id,fn){if(!rights.includes(op))return msg('Bạn chưa được cấp quyền này.');if(!demo&&!online)return msg('Cần có mạng để làm việc này.');confirmPin(pin=>demo?fn(true):callA('authorize',[pin,op,id],fn))}
+function openPerson(i,j){if(r===0&&i>=0){if(!demo&&!online)return editPerson(i,j,null);permit('ĐDCN',d.Dan[i][0],v=>editPerson(i,j,demo?d.Dan[i][4]:v))}else editPerson(i,j)}
 function exact(v,s){return String(v).toLocaleLowerCase('vi').normalize('NFC').includes(s.trim().toLocaleLowerCase('vi').normalize('NFC'))}
 function score(h,s){return exact(h[1],s)?2:members(h[0]).some(v=>exact(v[1],s))?1:0}
 
-function save(a,pin){
- if(a&&a.op==='Việc'){month=a.x[2].slice(0,7);dayFilter='';kind=a.x[0]}
- dlg.close();msg('')
- if(demo){
- try{
- const u=accounts().users.find(x=>x.r===r)
- if(u&&!u.on){r=0;msg('Vai trò này đã bị khóa trong bản thử.')}
- rights=r===0?allowed_[0]:u?.rights||allowed_[r]
- full=JSON.parse(localStorage.getItem('ha4')||'null')||sample_()
- if(a){check(full.NhatKy.length===rev,'Tải lại trước khi ghi');change_(full,a,r,roles[r],today(),Date.now().toString());localStorage.setItem('ha4',JSON.stringify(full))}
- rev=full.NhatKy.length;d=view_(JSON.parse(JSON.stringify(full)),r);go(page);if(a)msg('Đã lưu trên máy thử.')
- }catch(e){fail(e)}
- }else call('api',[token,a?{...a,rev}:null,pin],v=>{({d,r,rev,url,rights}=v);go(page);if(a)msg('Đã lưu vào sổ.')})
-}
 function go(p){
  page=p;document.body.dataset.page=p;msg('');$('#screen').scrollTo(0,0);rows=[]
  $('#role').textContent=(demo?'Mẫu · ':'')+roles[r]
- $('#tools').innerHTML=vaoThang?'':B('Khóa','freeze()',true)+B('Thoát','logout()')
+ $('#tools').innerHTML=vaoThang?'':B('Khóa','freeze()',true)+B('Thoát','logout()');updatePill()
  $('nav').innerHTML=['Trang chủ','Hộ dân',...(r===1?[]:['Thu tiền']),'Báo cáo','Thêm'].map(n=>B(n,"go('"+n+"')",p===n)).join('')
  const people=d.Dan.filter(active),bal=sum(d.Quy,5)
  if(p==='Trang chủ'){
  main.innerHTML='<div id="find"><input type="search" placeholder="Tìm tên, mã hộ, điện thoại…" oninput="quick(this.value)"><div id="quick"></div></div><div class="summary">'+d.Ho.length+' hộ'+(r===2?'':'<span>·</span>'+people.length.toLocaleString('vi-VN')+' nhân khẩu')+'</div>'+
  '<div class="grid">'+[['Hộ dân','Hộ dân'],...(r===2?[]:[['Nhân khẩu','Nhân khẩu']]),...(r===1?[]:[['Thu tiền','Thu tiền'],['Sổ quỹ','Sổ quỹ']]),...(r===2?[]:[['Hội đoàn','Hội đoàn'],['Họp & lịch','Công việc']])].map(([l,n])=>B(l,"go('"+n+"')",n==='Thu tiền')).join('')+'</div>'+
  (r!==2?card('<h2>Tình trạng sinh sống</h2>'+states.slice(0,7).map(s=>'<div class="line"><span>'+s+'</span><b>'+people.filter(v=>v[8]===s).length+'</b></div>').join('')):'')+
- (demo?card('Bản thử độc lập. Dữ liệu lưu trên thiết bị này.<select onchange="r=+this.value;sync()">'+roles.map((s,i)=>'<option value="'+i+'" '+(i===r?'selected':'')+'>'+s+'</option>').join('')+'</select>'+B('Đặt lại dữ liệu mẫu',"if(confirm('Xóa thay đổi thử trên máy?')){localStorage.removeItem('ha4');sync()}")):'')
+ (demo?card('Bản thử độc lập. Dữ liệu lưu trên thiết bị này.<select onchange="r=+this.value;ver=String();sync()">'+roles.map((s,i)=>'<option value="'+i+'" '+(i===r?'selected':'')+'>'+s+'</option>').join('')+'</select>'+B('Đặt lại dữ liệu mẫu',"if(confirm('Xóa thay đổi thử trên máy?')){localStorage.removeItem('ha4');localStorage.removeItem('ha4q');queue=[];sync()}")):'')
  }else if(p==='Hộ dân')directory()
  else if(p==='Chi tiết')detail()
  else if(p==='Nhân khẩu'||p==='Hội đoàn')residents(p)
@@ -393,7 +703,8 @@ function go(p){
  else if(p==='Sổ quỹ')ledger()
  else if(p==='Công việc')tasks()
  else if(p==='Báo cáo')reports()
- else main.innerHTML=sectionLine('Quản lý',B('Tải lại','sync()'))+'<div class="grid">'+[...(r===2?[]:['Nhân khẩu','Hội đoàn','Công việc']),...(r===1?[]:['Sổ quỹ']),...(r===0?['Nhật ký']:[])].map(n=>B(n,"go('"+n+"')")).join('')+(r===0?B('Quản lý tài khoản','admin()'):'')+'</div>'+(url?'<a target="_blank" href="'+esc(url)+'">Mở Google Sheets · Tải Excel</a>':'')+(r===0&&p==='Nhật ký'?d.NhatKy.slice().reverse().map(x=>card(esc(x.join(' · ')))).join(''):'')
+ else if(p==='Đồng bộ')syncView()
+ else main.innerHTML=sectionLine('Quản lý',B('Đồng bộ','go("Đồng bộ")')+B('Tải lại','sync()'))+(needGoogle&&!demo?card('<b>Cần đăng nhập Google lại</b><p>Đã quá 30 ngày hoặc máy đã bị đăng xuất. Thay đổi chờ gửi vẫn giữ trên máy.</p>'+B('Đăng nhập Google lại','freeze(false);entry()',true)):'')+'<div class="grid">'+[...(r===2?[]:['Nhân khẩu','Hội đoàn','Công việc']),...(r===1?[]:['Sổ quỹ']),...(r===0?['Nhật ký']:[])].map(n=>B(n,"go('"+n+"')")).join('')+(r===0?B('Quản lý tài khoản','admin()'):'')+'</div>'+(url?'<a target="_blank" href="'+esc(url)+'">Mở Google Sheets · Tải Excel</a>':'')+(r===0&&p==='Nhật ký'?d.NhatKy.slice().reverse().map(x=>card(esc(x.join(' · ')))).join(''):'')
 }
 const household=h=>d.Ho.indexOf(h),members=id=>d.Dan.filter(v=>v[6]===id)
 function quick(s){$('#quick').innerHTML=s?d.Ho.filter(h=>matchHome(h,norm(s))).sort((a,b)=>score(b,s)-score(a,s)).slice(0,6).map(homeCard).join('')||'Không tìm thấy':''}
@@ -526,7 +837,7 @@ function editHome(i){
 }
 function editPerson(i=-1,j=0,identity=''){
  const v=d.Dan[i]||[]
- form('Người',String(v[0]||''),[['Mã hộ',v[6]||d.Ho[j][0],d.Ho.map(h=>h[0])],['Họ tên',v[1]],['Ngày sinh dd/mm/yyyy',v[2]],['Giới tính',v[3],['Nam','Nữ','Khác']],['Cư trú',v[8],states],['Quan hệ',v[10]],['Ghi chú',v[11],'text',true],...(r===0?[['ĐDCN',identity,'text',true]]:[])],checks(d.Hoi.flat(),v[9]||''),a=>{a.x.splice(5,0,checked().join('|'));if(r)a.x.push('')})
+ form('Người',String(v[0]||''),[['Mã hộ',v[6]||d.Ho[j][0],d.Ho.map(h=>h[0])],['Họ tên',v[1]],['Ngày sinh dd/mm/yyyy',v[2]],['Giới tính',v[3],['Nam','Nữ','Khác']],['Cư trú',v[8],states],['Quan hệ',v[10]],['Ghi chú',v[11],'text',true],...(r===0&&identity!==null?[['ĐDCN',identity,'text',true]]:[])],checks(d.Hoi.flat(),v[9]||'')+(identity===null?'<p><small>Đang mất mạng: giữ nguyên số định danh đã có.</small></p>':''),a=>{a.x.splice(5,0,checked().join('|'));if(r||identity===null)a.x.push('');if(identity===null)a.keep=true})
 }
 function checks(arr,val){return arr.map(k=>'<label><input type="checkbox" value="'+esc(k)+'" '+(has(val,k)?'checked':'')+'> '+esc(k)+'</label>').join('')}
 function checked(){return Array.from(dlg.querySelectorAll(':checked:not(option)'),n=>n.value)}
@@ -562,7 +873,7 @@ function tasks(){
 }
 function viewPhoto(i){
  const v=d.Viec[i]
- if(!demo)call('anh',[token,v[0]],s=>{
+ if(!demo)callA('anh',[v[0]],s=>{
  if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s))return msg('Không đọc được ảnh.')
  dlg.innerHTML='<h2>'+esc(v[2])+'</h2><img alt="Ảnh" src="'+s+'"><div class="formbar">'+B('Đóng','dlg.close()')+'</div>';dlg.showModal()})
 }
@@ -641,21 +952,22 @@ function welcome(){
  if(!demo)return entry()
  msg('');$('nav').innerHTML='';$('#tools').innerHTML='';$('#role').textContent='Sổ quản lý thôn'
  main.innerHTML='<article class="sign"><span class="badge">'+icons['Trang chủ']+'</span><h2>Đăng nhập sổ thôn</h2><p>Dùng tài khoản được cấp quyền để vào sổ chung.</p>'+B('Đăng nhập bằng Google','launchGoogle()',true)+B('Dùng thử với dữ liệu mẫu','freeze(false)')+'<button class="setup" onclick="connect()">Cấu hình kết nối</button><small id="connection"></small></article>'
- $('#connection').textContent=localStorage.haEndpoint?'Đã lưu địa chỉ sổ chung':'Chưa cấu hình sổ online'
+ $('#connection').textContent=cfg('haEndpoint')?'Đã lưu địa chỉ sổ chung':'Chưa cấu hình sổ online'
 }
 function validServer(x){return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(x)}
 function connect(){
- main.innerHTML='<article class="sign"><h2>Kết nối sổ chung</h2><p>Đăng nhập Google cần đường dẫn ứng dụng Apps Script đã triển khai và cấu hình OAuth. Chỉ dùng địa chỉ do trưởng thôn cung cấp.</p><form id="endpoint"><label>Đường dẫn kết thúc bằng /exec<input id="address" required type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><button class="go">Lưu và mở đăng nhập Google</button></form>'+B('Quay lại','welcome()')+'</article>'
- $('#address').value=localStorage.haEndpoint||''
- $('#endpoint').onsubmit=e=>{e.preventDefault();const x=$('#address').value.trim();if(!validServer(x))return msg('Địa chỉ không hợp lệ. Hãy kiểm tra đường dẫn /exec.');localStorage.haEndpoint=x;launchGoogle()}
+ $('nav').innerHTML='';$('#tools').innerHTML=''
+ main.innerHTML='<article class="sign"><h2>Kết nối sổ thôn</h2><p>Dán đường dẫn /exec của sổ do trưởng thôn cung cấp. Chỉ cần làm một lần.</p><form id="endpoint"><label>Đường dẫn kết thúc bằng /exec<input id="address" required type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><div class="formbar"><button class="go">Lưu và đăng nhập</button></div></form>'+(MODE==='app'?'<a href="Demo.html">Dùng thử với dữ liệu mẫu</a>':B('Quay lại','welcome()'))+'</article>'
+ $('#address').value=cfg('haEndpoint')
+ $('#endpoint').onsubmit=e=>{e.preventDefault();const x=$('#address').value.trim();if(!validServer(x))return msg('Địa chỉ không hợp lệ. Hãy kiểm tra đường dẫn /exec.');cfg('haEndpoint',x);msg('');entry()}
 }
 function launchGoogle(){
- const x=localStorage.haEndpoint||''
+ const x=cfg('haEndpoint')
  if(!validServer(x))return connect()
  if(window.ExcelAndroid){location.href=x;return}
  main.innerHTML='<article class="sign"><h2>Đăng nhập Google</h2><p>Mở sổ chung trong trình duyệt để xác thực tài khoản.</p><a class="go" href="'+esc(x)+'" target="_blank" rel="noopener">Tiếp tục đến sổ chung ↗</a>'+B('Quay lại','welcome()')+'</article>'
  main.querySelector('a').click()
 }
 
-if(vaoThang){token='local';opened=true;last=Date.now();sync()}else welcome()
+if(vaoThang)startDemo();else if(demo)welcome();else if(MODE==='app'&&!validServer(cfg('haEndpoint')))connect();else if(!cfg('haEmail')||!cfg('ha4device'))entry();else pinPage(false)
 </script></html>
