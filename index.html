@@ -32,6 +32,24 @@ input[type=search]{background:white;padding:14px 15px;border-color:#c2dacf;font-
 @media(max-width:370px){.hero .actionset button,.hero .contact a{font-size:13px;padding:8px 6px}.hero .actionset{gap:4px}}
 @media(max-width:520px){.rowcard:not(.hero):not(.house):has(.actionset button:only-child)>div:first-child{flex-basis:115px}.rowcard .person{flex-basis:110px}.rowcard .person span{width:100%}.rowcard small{font-size:13px}.house .contact button{font-size:13px}.rowcard:not(.hero) b{font-size:17px}.rowcard:not(.hero) p{font-size:15px}.rowcard:has(.kin) .actionset{flex:1 0 100%}.rowcard:has(.kin) .actionset button{flex:1}.rowcard:has(.kin) .actionset{margin-top:2px}}
 
+.filters .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -15px 10px 0;padding:2px 15px 2px 0}
+.filters .chips::-webkit-scrollbar{display:none}
+.filters .chips button{flex:none}
+.filters select{margin:0 0 8px}
+.countline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px}
+.countline #count{margin:0}
+#q{position:sticky;top:6px;z-index:2;margin:6px 0 10px}
+.rowcard .person b{font-size:18px}
+.rowcard .person small{font-size:14px}
+.rowcard .person .kin{margin:0 7px 2px 0;width:auto}
+.pc>.person{flex-basis:150px}
+.pc .actionset button{padding:9px 11px}
+.rowcard.pc>.actionset{flex:0 0 auto;width:auto;margin:0 0 0 auto}
+.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
+.clubs button{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;font-size:15px;padding:10px 12px}
+.clubs button small{font-weight:700;color:inherit}
+@media(min-width:860px){#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}#results>button{grid-column:1/-1}}
+
 html,body{height:100%;overflow:hidden}
 body{height:100dvh;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #screen{min-height:0;overflow:auto;padding:0 15px;scroll-padding-block:64px 32px;overscroll-behavior:contain}
@@ -372,7 +390,7 @@ function contact(h,allowAdd=true){
 function kin(v){
  const rel=norm(v[10]).trim()
  const symbol=({'chu ho':'⭐','bo':'👨','ba':'👨','cha':'👨','me':'👩','ma':'👩','ong':'👴','ba noi':'👵','ba ngoai':'👵','vo':'👩','chong':'👨','vo/chong':'💍'})[rel]||(rel.startsWith('chau')?'👶':rel.startsWith('con')?'🧒':'👤')
- return '<div class="kin">'+symbol+' '+esc(v[10]||'Chưa rõ quan hệ')+'</div>'
+ return '<span class="kin">'+symbol+' '+esc(v[10]||'Chưa rõ quan hệ')+'</span>'
 }
 let area='',category='',group='',month=today().slice(0,7),kind='',dayFilter=''
 function groups(){
@@ -381,7 +399,7 @@ function groups(){
  const set=[...new Set(d.Ho.map(h=>h[2]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))
  const choose=(key,list,label,current)=>'<select aria-label="'+label+'" onchange="'+key+'=this.value;limit=25;drawRows()"><option value="">'+label+'</option>'+options(list,current)+'</select>'
  const chips=['Tất cả hộ','Nghèo','Cận nghèo','Chính sách','Có người đi xa','Một nhân khẩu','Thiếu liên hệ']
- return {html:'<h2>Truy cập nhanh</h2>'+choose('area',set,'Tất cả tổ',area)+(r===2?'':'<div class="chips">'+chips.map((t,i)=>B(t,'category='+i+';document.querySelectorAll(".chips button").forEach((b,j)=>b.classList.toggle("go",j===category));limit=25;drawRows()',i===+category)).join('')+'</div>'),
+ return {html:choose('area',set,'Tất cả tổ',area)+(r===2?'':'<div class="chips">'+chips.map((t,i)=>B(t,'category='+i+';document.querySelectorAll(".chips button").forEach((b,j)=>b.classList.toggle("go",j===category));limit=25;drawRows()',i===+category)).join('')+'</div>'),
  ok:h=>(!area||h[2]===area)&&(r===2||!category||(category<=3?h[3]===chips[category]:category===4?away.has(h[0]):category===5?counters.get(h[0])===1:!h[4]&&!h[6]))}
 }
 function changeMonth(n){
@@ -422,7 +440,8 @@ function homeCard(h){
 let drawRows,limit
 function search(t,arr,render,extra='',filter=()=>true,match=(v,s)=>norm(v.join(' ')).includes(s)){
  title=t;limit=25
- main.innerHTML='<h2>'+esc(t)+'</h2>'+extra+'<input id="q" type="search" placeholder="'+(t==='Hộ dân'?'Tìm tên, mã hộ, điện thoại…':'Tìm trong danh sách…')+'" oninput="limit=25;drawRows()"><small id="count"></small> '+B('Xuất Excel',"permit('Xuất','',excel)")+'<div id="results"></div>'
+ const box='<input id="q" type="search" placeholder="'+(t==='Hộ dân'?'Tìm tên, mã hộ, điện thoại…':'Tìm trong danh sách…')+'" oninput="limit=25;drawRows()">',top=['Hộ dân','Nhân khẩu','Hội đoàn'].includes(t)
+ main.innerHTML='<h2>'+esc(t)+'</h2>'+(top?box+'<div class="filters">'+extra+'</div>':extra+box)+'<div class="countline"><small id="count"></small>'+B('Xuất Excel',"permit('Xuất','',excel)")+'</div><div id="results"></div>'
  drawRows=()=>{const s=norm($('#q').value.trim());rows=arr.filter(v=>filter(v)&&(!s||(t==='Hộ dân'?matchHome(v,s):match(v,s))))
  if(s){const txt=$('#q').value;rows.sort((a,b)=>t==='Hộ dân'?score(b,txt)-score(a,txt):Number(exact(b.join(' '),txt))-Number(exact(a.join(' '),txt)))}
  $('#count').textContent=rows.length+' kết quả';$('#results').innerHTML=rows.slice(0,limit).map(render).join('')+(rows.length>limit?B('Xem thêm','limit+=40;drawRows()'):'')}
@@ -457,9 +476,10 @@ function detail(){
  const map=paidMap()
  main.innerHTML=B('‹ Hộ dân',"go('Hộ dân')")+rowCard('<h2>'+esc(h[1])+'</h2>'+esc([h[0],h[2],h[3]].filter(Boolean).join(' · '))+(h[4]?'<small class="mobileTel" style="display:block">'+esc(h[4])+'</small>':'')+(h[5]?'<p>'+esc(h[5])+'</p>':''),contact(h,false)+(r===0?B('Sửa hộ','editHome(homeIndex)'):''),'hero')+(r===2?'':sectionLine(m.filter(active).length+' nhân khẩu',B('+ Thành viên','editPerson(-1,homeIndex)'))+m.map(personCard).join(''))+balance(h,map)
 }
-function personCard(v){return card(kin(v)+'<b>'+esc(v[1])+'</b><br>'+esc([v[6],v[2],v[3],v[8]].join(' · '))+'<br><small>'+esc(v[9].replaceAll('|',' · '))+'</small><br>'+B('Hồ sơ','openPerson('+d.Dan.indexOf(v)+')')+B('Hộ gia đình','homeIndex='+d.Ho.findIndex(h=>h[0]===v[6])+';go("Chi tiết")'))}
+function personCard(v){const hi=d.Ho.findIndex(h=>h[0]===v[6]);return '<article class="rowcard house pc"><button type="button" class="person" onclick="openPerson('+d.Dan.indexOf(v)+')"><span>'+kin(v)+'<b>'+esc(v[1])+'</b><small>'+esc([v[6],v[2],v[3],v[8]].join(' · '))+'</small>'+(v[9]?'<small>'+esc(v[9].replaceAll('|',' · '))+'</small>':'')+'</span>'+icons.next+'</button>'+(page==='Chi tiết'||hi<0?'':'<div class="actionset">'+B('Xem hộ','homeIndex='+hi+';go("Chi tiết")')+'</div>')+'</article>'}
 function residents(p){
- search(p,d.Dan,personCard,(r===0?B('+ Tạo hội','form("Hội","",[["Tên hội"]])'):'')+B('+ Nhân khẩu','editPerson()')+'<select id="club" onchange="drawRows()">'+options(['Tất cả hội',...d.Hoi.flat()])+'</select><select id="state" onchange="drawRows()">'+options(['Mọi trạng thái',...states])+'</select>',v=>(!$('#club').selectedIndex||has(v[9],$('#club').value))&&(!$('#state').selectedIndex||v[8]===$('#state').value))
+ const act=d.Dan.filter(active),clubs=p==='Hội đoàn'?'<div class="clubs">'+d.Hoi.flat().map((c,i)=>'<button type="button" onclick="$(\'#club\').selectedIndex='+(i+1)+';limit=25;drawRows()">'+esc(c)+'<small>'+act.filter(v=>has(v[9],c)).length+'</small></button>').join('')+'</div>':''
+ search(p,d.Dan,personCard,clubs+(r===0?B('+ Tạo hội','form("Hội","",[["Tên hội"]])'):'')+B('+ Nhân khẩu','editPerson()')+'<select id="club" onchange="drawRows()">'+options(['Tất cả hội',...d.Hoi.flat()])+'</select><select id="state" onchange="drawRows()">'+options(['Mọi trạng thái',...states])+'</select>',v=>(p!=='Hội đoàn'||v[9])&&(!$('#club').selectedIndex||has(v[9],$('#club').value))&&(!$('#state').selectedIndex||v[8]===$('#state').value))
 }
 function form(op,id,fields,extra='',fn=null){
  pic='';dlg.innerHTML='<form><h2>'+esc(op==='Chi'?'Chi từ quỹ thôn':op)+'</h2>'+fields.map(([label,value='',kind='text',optional=false])=>'<label>'+esc(label)+(Array.isArray(kind)?'<select class="field">'+options(kind,value)+'</select>':'<input class="field" type="'+kind+'" value="'+esc(value)+'" '+(optional?'':'required')+' maxlength="490">')+'</label>').join('')+extra+'<p id="warn"></p><button class="go">Lưu</button> '+B('Hủy','dlg.close()')+'</form>'
