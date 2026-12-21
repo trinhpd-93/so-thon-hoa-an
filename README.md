@@ -1,17 +1,27 @@
 # Sổ thôn Hòa An – bản dùng thử
 
-Bản dùng thử app quản lý thôn: hộ dân, nhân khẩu, thu tiền theo đợt, sổ quỹ, họp & lịch, hội đoàn, báo cáo, xuất Excel.
+Bản dùng thử app quản lý thôn: hộ dân, nhân khẩu, vị trí nhà và bản đồ thôn, thu tiền theo đợt có mã QR và biên nhận, sổ quỹ, họp & lịch, hội đoàn, báo cáo, xuất Excel.
 
 - **Mở dùng thử:** https://trinhpd-93.github.io/so-thon-hoa-an/
-- **Phiên bản:** 0.8.0.
-- **Dữ liệu:** chỉ có dữ liệu giả (400 hộ, 2.000 nhân khẩu). Mọi thay đổi chỉ lưu trong trình duyệt của người đang thử, không gửi đi đâu. Không nhập thông tin thật của người dân vào bản này.
+- **Phiên bản:** 0.9.0.
+- **Dữ liệu:** chỉ có dữ liệu giả (400 hộ, 2.000 nhân khẩu). Mọi thay đổi chỉ lưu trong trình duyệt của người đang thử, không gửi đi đâu. Không nhập thông tin thật của người dân vào bản này, không chụp nhà hay mặt người thật.
 
 ## Cách thử
 
 1. Mở link là vào thẳng Trang chủ với dữ liệu mẫu, không cần đăng nhập hay đặt PIN.
-2. Thử các mục: Hộ dân → chọn một hộ → thu tiền; Sổ quỹ → Chi từ quỹ; Họp & lịch; Báo cáo → Xuất Excel.
+2. Thử các mục: Hộ dân → chọn một hộ → ghim vị trí, thu tiền; Thêm → Bản đồ; Thu tiền → nút QR, Nhắc đóng; Sổ quỹ → Chi từ quỹ; Họp & lịch; Báo cáo → Xuất Excel.
 3. Kéo xuống cuối Trang chủ để đổi vai trò (Trưởng thôn, Phó thôn, Thủ quỹ) và xem mỗi vai trò thấy gì.
 4. Muốn làm lại từ đầu: bấm **Đặt lại dữ liệu mẫu** ở cuối Trang chủ.
+
+## Có gì mới ở 0.9.0
+
+- **Vị trí nhà:** mở một hộ → Ghim vị trí nhà → Lấy vị trí tại chỗ (trình duyệt hỏi quyền vị trí) hoặc dán tọa độ chép từ Google Maps. Hộ đã ghim có nút **Chỉ đường** mở Google Maps.
+- **Bản đồ thôn** (Thêm → Bản đồ): mỗi hộ đã ghim là một chấm, màu theo tổ hoặc theo tiền đã đóng. Kéo, phóng to, chạm vào chấm để xem hộ. Sơ đồ không tải nền bản đồ nên mở được khi mất mạng.
+- **Ảnh nhà, ảnh chân dung, ảnh chứng từ chi, ảnh công việc:** chụp hoặc chọn ảnh có sẵn. Bản thật lưu ảnh vào Google Drive của trưởng thôn; bản thử chỉ giữ trong trình duyệt.
+- **Mã VietQR:** mỗi khoản thu có nút **QR**. Bản thử dùng tài khoản mẫu toàn số 0, quét mã không chuyển được tiền.
+- **Biên nhận:** ghi thu xong hiện biên nhận có số tiền bằng chữ, gửi qua Zalo, tin nhắn hoặc dạng ảnh.
+- **Nhắc đóng tiền** (Thu tiền → Nhắc đóng): danh sách hộ còn nợ, gửi từng hộ qua SMS, Zalo hoặc ảnh mã QR; thông báo chung không nêu tên hộ để gửi nhóm Zalo.
+- Bộ lọc mới **Chưa ghim vị trí** ở trang Hộ dân.
 
 ## Có gì mới ở 0.8.0
 
@@ -29,4 +39,4 @@ Bản dùng thử app quản lý thôn: hộ dân, nhân khẩu, thu tiền theo
 
 Bản thử này tạm bỏ màn đăng nhập, PIN và tự khóa cho dễ xem. Bản dùng thật vẫn có đủ các lớp bảo vệ đó.
 
-`index.html` là bản dựng sẵn từ mã nguồn 0.8.0 (file `Demo.html`), chỉ thêm thẻ chặn Google lập chỉ mục.
+`index.html` là bản dựng sẵn từ mã nguồn 0.9.0 (file `Demo.html`), chỉ thêm thẻ chặn Google lập chỉ mục.
