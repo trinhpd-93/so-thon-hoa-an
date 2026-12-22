@@ -3,7 +3,7 @@
 Bản dùng thử app quản lý thôn: hộ dân, nhân khẩu, vị trí nhà và bản đồ thôn, thu tiền theo đợt có mã QR và biên nhận, sổ quỹ, họp & lịch, hội đoàn, báo cáo, xuất Excel.
 
 - **Mở dùng thử:** https://trinhpd-93.github.io/so-thon-hoa-an/
-- **Phiên bản:** 0.9.0.
+- **Phiên bản:** 0.9.1.
 - **Dữ liệu:** chỉ có dữ liệu giả (400 hộ, 2.000 nhân khẩu). Mọi thay đổi chỉ lưu trong trình duyệt của người đang thử, không gửi đi đâu. Không nhập thông tin thật của người dân vào bản này, không chụp nhà hay mặt người thật.
 
 ## Cách thử
@@ -12,6 +12,13 @@ Bản dùng thử app quản lý thôn: hộ dân, nhân khẩu, vị trí nhà 
 2. Thử các mục: Hộ dân → chọn một hộ → ghim vị trí, thu tiền; Thêm → Bản đồ; Thu tiền → nút QR, Nhắc đóng; Sổ quỹ → Chi từ quỹ; Họp & lịch; Báo cáo → Xuất Excel.
 3. Kéo xuống cuối Trang chủ để đổi vai trò (Trưởng thôn, Phó thôn, Thủ quỹ) và xem mỗi vai trò thấy gì.
 4. Muốn làm lại từ đầu: bấm **Đặt lại dữ liệu mẫu** ở cuối Trang chủ.
+
+## Có gì mới ở 0.9.1
+
+- **Giao diện mới:** đầu trang có tranh làng quê và logo thôn; ô **Tổng quan** ghi số hộ, số nhân khẩu và giờ cập nhật; các ô chức năng màu nhạt.
+- **Tình trạng sinh sống** dạng thanh kèm phần trăm. Bấm vào một dòng để mở danh sách nhân khẩu đúng tình trạng đó.
+- **Trang hộ** gọn hơn: nhãn tổ và diện có màu, mỗi thành viên có vòng tròn chữ cái đầu tên (hoặc ảnh chân dung), ô **Còn phải đóng** màu cam nhạt.
+- App Android có biểu tượng riêng trên màn hình điện thoại.
 
 ## Có gì mới ở 0.9.0
 
